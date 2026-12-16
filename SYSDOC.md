@@ -28,8 +28,6 @@ for infrastructure. Local dev is orchestrated with .NET Aspire + LocalStack.
 
 ## Running it
 
-Environment config, secrets layering, and deployment orchestration
-(`config.json`, `deploy-infra.ps1`) follow the standard convention in the
-Home repo's `bluefin-dev` skill — not repeated here. For day-to-day local
+Deployment configuration is kept outside this repo. For day-to-day local
 development against emulated AWS, see `aspire/SYSDOC.md` and
 `aspire/README.md`.
