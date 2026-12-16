@@ -53,10 +53,7 @@ and only reads from it. How the API uses it is in `FishTrackerLambdaNode/SYSDOC.
 
 ## Running / using this area
 
-Deploy orchestration (build order, `config.json` wiring, manual trigger)
-follows the standard bluefin-dev pattern — see the Home repo's
-`bluefin-dev` skill and `configuration/fishtracker/deploy-infra.ps1` there;
-not repeated here. Per bluefin-dev constraints, infra changes are always
+Deployment configuration is kept outside this repo. Infra changes are always
 run manually, never from a pipeline.
 
 In default mode, Google OAuth credentials for Cognito are stored in SSM
