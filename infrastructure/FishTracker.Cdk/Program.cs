@@ -51,8 +51,9 @@ new FishTrackerStack(app, $"FishTracker-{environment}", new FishTrackerStackProp
     IdentityDomain = identityDomain
 });
 
-Tags.Of(app).Add("Project", "FishTracker");
-Tags.Of(app).Add("Environment", environment);
+// Cost-allocation tags. Environment is a literal: the config value (e.g. "Prod") only drives resource names.
+Tags.Of(app).Add("Project", "fishtracker");
+Tags.Of(app).Add("Environment", "production");
 
 app.Synth();
 
