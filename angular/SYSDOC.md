@@ -33,8 +33,8 @@ JS for auth, Google Maps, IndexedDB (`idb`) for offline support.
   `e2e/SYSDOC.md`); run it again when a screen it shows changes. No group in
   `ngsw-config.json` matches them, so installed apps do not download them.
 - Link preview: the fixed tags are in `src/index.html`. `scripts/build-env.mjs`
-  adds the `og:image` tags, using the origin of `NG_APP_COGNITO_REDIRECT_URI`,
-  and writes `src/index.production.html` (not committed) before `ng build`. So
+  adds the `og:image` tags (the change itself is in `scripts/index-html.mjs`),
+  using the origin of `NG_APP_COGNITO_REDIRECT_URI`, and writes `src/index.production.html` (not committed) before `ng build`. So
   build with `npm run build` or `build:prod`, not `ng build` alone. Without the
   variable the build works but a shared link shows no picture.
 - A local build signs everyone in. To see the public pages, run
