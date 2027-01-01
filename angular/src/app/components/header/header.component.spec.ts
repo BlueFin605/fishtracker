@@ -80,12 +80,18 @@ describe('HeaderComponent', () => {
 
     const text = (el: HTMLElement) => el.textContent!.trim();
 
-    it('lists who is signed in, Preferences, Settings, Debug, Sign out and the version', () => {
+    it('lists who is signed in, Preferences, Settings, FAQ, Debug, Sign out and the version', () => {
       environment.buildVersion = '42 (abc1234)';
       const entries = openMenu();
       expect(entries[0].textContent).toContain('Dean');
       expect(entries[0].textContent).toContain('d@x.com');
-      expect(entries.slice(1).map(text)).toEqual(['Preferences', 'Settings', 'Debug', 'Sign out', '42 (abc1234)']);
+      expect(entries.slice(1).map(text)).toEqual(['Preferences', 'Settings', 'FAQ', 'Debug', 'Sign out', '42 (abc1234)']);
+    });
+
+    it('opens the questions from the FAQ item', () => {
+      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      openMenu().find(el => text(el) === 'FAQ')!.click();
+      expect(navigate).toHaveBeenCalledWith(['/faq']);
     });
 
     it('signs out from the Sign out item', () => {

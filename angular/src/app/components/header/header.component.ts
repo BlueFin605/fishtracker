@@ -80,6 +80,10 @@ export class HeaderComponent {
     this.router.navigate(['/settings']);
   }
 
+  onFaq() {
+    this.router.navigate(['/faq']);
+  }
+
   onDebug() {
     // Navigate to preferences page or open preferences dialog
     this.router.navigate(['/debug']);    
