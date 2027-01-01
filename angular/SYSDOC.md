@@ -15,6 +15,14 @@ JS for auth, Google Maps, IndexedDB (`idb`) for offline support.
 - `src/app/services/` — API client and app services; `services/offline/` —
   offline/local-cache support.
 
+## Account menu
+
+`components/header` has a round button at the top right. Its menu holds, in
+order: who is signed in, Preferences, Settings, Debug, Sign out, and the
+version `<deploy run number> (<app commit>)`, which the deploy workflow writes
+over `BUILD_VERSION` in `environments/environment.ts` (a build without it shows
+`dev`). In proxy mode, Sign out only leaves the offline user.
+
 ## Offline session handling
 
 A device that has signed in before stays usable offline (full local use,

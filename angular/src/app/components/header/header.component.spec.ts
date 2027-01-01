@@ -8,6 +8,7 @@ import { AuthenticationService } from '../../services/authentication.service';
 import { SessionService } from '../../services/session.service';
 import { SyncService } from '../../services/offline/sync.service';
 import { SyncState } from '../../services/offline/offline.types';
+import { environment } from '../../../environments/environment';
 
 describe('HeaderComponent', () => {
   let fixture: ComponentFixture<HeaderComponent>;
@@ -63,6 +64,39 @@ describe('HeaderComponent', () => {
     expect(btn.title).toBe('Sign in again to sync');
     btn.click();
     expect(signIn).toHaveBeenCalled();
+  });
+
+  describe('account menu', () => {
+    const originalVersion = environment.buildVersion;
+    afterEach(() => environment.buildVersion = originalVersion);
+
+    /** Opens the menu and returns the panel's entries, top to bottom. */
+    function openMenu(): HTMLElement[] {
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('.avatar-button').click();
+      fixture.detectChanges();
+      return Array.from(document.querySelector('.mat-mdc-menu-content')!.children) as HTMLElement[];
+    }
+
+    const text = (el: HTMLElement) => el.textContent!.trim();
+
+    it('lists who is signed in, Preferences, Settings, Debug, Sign out and the version', () => {
+      environment.buildVersion = '42 (abc1234)';
+      const entries = openMenu();
+      expect(entries[0].textContent).toContain('Dean');
+      expect(entries[0].textContent).toContain('d@x.com');
+      expect(entries.slice(1).map(text)).toEqual(['Preferences', 'Settings', 'Debug', 'Sign out', '42 (abc1234)']);
+    });
+
+    it('signs out from the Sign out item', () => {
+      openMenu().find(el => text(el) === 'Sign out')!.click();
+      expect(signOut).toHaveBeenCalled();
+    });
+
+    it('shows dev when the build did not set a version', () => {
+      environment.buildVersion = 'BUILD_VERSION';
+      expect(text(openMenu().pop()!)).toBe('dev');
+    });
   });
 
   it('log out signs out normally when not in proxy mode', () => {
