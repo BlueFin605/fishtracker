@@ -19,6 +19,12 @@ To try the whole stack locally without an AWS account, see
 [`aspire/README.md`](aspire/README.md) — it runs the API and SPA together
 against a local AWS emulator.
 
+## Public pages
+
+Signed-out visitors see a landing page at `/` and the questions at `/faq`.
+After a screen shown there changes, retake the pictures as described in
+[`e2e/SYSDOC.md`](e2e/SYSDOC.md).
+
 ## Using an existing Cognito user pool (optional)
 
 By default the infrastructure stack creates its own Cognito user pool with
@@ -50,3 +56,4 @@ The stack then creates only its two app clients in that pool.
 - `FishTrackerLambdaValidator/` — API Gateway JWT authorizer Lambda
 - `infrastructure/` — AWS CDK stack
 - `aspire/` — local dev environment (Aspire + LocalStack)
+- `e2e/` — takes the landing page's screenshots from a local stack

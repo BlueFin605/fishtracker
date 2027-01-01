@@ -1,0 +1,62 @@
+<section class="hero" [class.with-shot]="heroShot">
+  <div class="intro">
+    @if (!heroShot) {
+      <img class="logo" src="icons/icon-192x192.png" width="96" height="96" alt="" />
+    }
+    <h1>FishTracker</h1>
+    <p class="pitch">Log your fishing trips and catches, and remember what worked, when and where.</p>
+    <a class="sign-in" routerLink="/login" data-testid="landing-sign-in">Sign in or sign up</a>
+  </div>
+  @if (heroShot; as shot) {
+    <img class="shot" [src]="'screens/' + shot.file" [width]="shot.width" [height]="shot.height" [alt]="shot.alt" fetchpriority="high" />
+  }
+</section>
+
+<section aria-labelledby="features">
+  <h2 id="features">What it does</h2>
+  <ul class="features">
+    @for (feature of features; track feature.title) {
+      <li data-testid="landing-feature">
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.text }}</p>
+        @if (feature.shot; as shot) {
+          <img class="shot" [src]="'screens/' + shot.file" [width]="shot.width" [height]="shot.height" [alt]="shot.alt" loading="lazy" />
+        }
+      </li>
+    }
+  </ul>
+</section>
+
+<section aria-labelledby="steps">
+  <h2 id="steps">How it works</h2>
+  <ol class="steps">
+    @for (step of steps; track step.title) {
+      <li data-testid="landing-step">
+        <span class="number" aria-hidden="true">{{ $index + 1 }}</span>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.text }}</p>
+      </li>
+    }
+  </ol>
+</section>
+
+<section class="privacy" aria-labelledby="private" data-testid="landing-privacy">
+  <h2 id="private">Your spots are yours</h2>
+  <p>Other people see a trip only if you share it. A share goes to one email address, moves each catch by up to 200 metres unless you turn that off, and can be revoked at any time.</p>
+</section>
+
+<section aria-labelledby="questions">
+  <h2 id="questions">Questions</h2>
+  <app-faq-list [entries]="questions" />
+  <a class="more" routerLink="/faq" data-testid="landing-faq">All questions</a>
+</section>
+
+<section class="closing">
+  <h2>Start with your next trip</h2>
+  <a class="sign-in" routerLink="/login" data-testid="landing-sign-in-again">Sign in or sign up</a>
+</section>
+
+<footer>
+  <a routerLink="/faq">Questions and answers</a>
+  <span data-testid="landing-credit">Maps by Google Maps</span>
+</footer>

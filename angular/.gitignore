@@ -5,6 +5,7 @@
 /tmp
 /out-tsc
 /bazel-out
+/src/index.production.html
 
 # Node
 /node_modules

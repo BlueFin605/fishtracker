@@ -8,6 +8,7 @@ import { AuthenticationService } from '../../services/authentication.service';
 import { SessionService } from '../../services/session.service';
 import { SyncService } from '../../services/offline/sync.service';
 import { SyncState } from '../../services/offline/offline.types';
+import { environment } from '../../../environments/environment';
 import { filter } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
@@ -45,6 +46,13 @@ export class HeaderComponent {
     return name ? name.charAt(0).toUpperCase() : '?';
   }
 
+  /** "<deploy run number> (<app commit>)", filled in by the deploy workflow. */
+  get version(): string {
+    const version = environment.buildVersion;
+    // A build that did not go through the deploy workflow still holds the placeholder.
+    return version && version !== 'BUILD_VERSION' ? version : 'dev';
+  }
+
   get showStartTrip(): boolean {
     return !this.currentRoute.startsWith('/setup')
         && !this.currentRoute.startsWith('/newtrip')
@@ -70,6 +78,10 @@ export class HeaderComponent {
 
   onSettings() {
     this.router.navigate(['/settings']);
+  }
+
+  onFaq() {
+    this.router.navigate(['/faq']);
   }
 
   onDebug() {
