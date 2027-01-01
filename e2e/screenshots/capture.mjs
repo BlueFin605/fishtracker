@@ -61,10 +61,6 @@ async function take(page, name) {
 }
 
 const stop = await startStack();
-process.once('SIGINT', () => {
-  stop();
-  process.exit(130);
-});
 let browser;
 try {
   await send('PATCH', '/profile', { species, defaultSpecies: 'Snapper', timeZone });

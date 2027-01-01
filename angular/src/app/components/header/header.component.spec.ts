@@ -30,12 +30,12 @@ describe('HeaderComponent', () => {
       imports: [HeaderComponent, NoopAnimationsModule],
       providers: [
         provideRouter([]),
-        { provide: SessionService, useValue: { get signedIn() { return signedIn; }, get isProxy() { return isProxy; }, displayName: 'Dean', displayEmail: 'd@x.com', exitProxy } },
+        { provide: SessionService, useValue: { get signedIn() { return signedIn; }, get isProxy() { return isProxy; }, displayName: 'Test User', displayEmail: 'test.user@example.com', exitProxy } },
         {
           provide: AuthenticationService,
           useValue: {
             isAuthenticated: () => false, // expired id token
-            userDisplayName: 'Dean', userEmail: 'd@x.com',
+            userDisplayName: 'Test User', userEmail: 'test.user@example.com',
             signIn, signOut,
           },
         },
@@ -83,8 +83,8 @@ describe('HeaderComponent', () => {
     it('lists who is signed in, Preferences, Settings, FAQ, Debug, Sign out and the version', () => {
       environment.buildVersion = '42 (abc1234)';
       const entries = openMenu();
-      expect(entries[0].textContent).toContain('Dean');
-      expect(entries[0].textContent).toContain('d@x.com');
+      expect(entries[0].textContent).toContain('Test User');
+      expect(entries[0].textContent).toContain('test.user@example.com');
       expect(entries.slice(1).map(text)).toEqual(['Preferences', 'Settings', 'FAQ', 'Debug', 'Sign out', '42 (abc1234)']);
     });
 

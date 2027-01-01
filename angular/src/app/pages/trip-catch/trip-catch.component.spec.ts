@@ -160,6 +160,9 @@ describe('TripCatchComponent', () => {
 
   describe('map unavailable flags', () => {
     it('clears the flag when a later map load succeeds and keeps sections independent', async () => {
+      // A Chrome window that is hidden or covered never paints, so the real requestAnimationFrame never fires there
+      // and the test would time out. A timer stands in for it.
+      spyOn(window, 'requestAnimationFrame').and.callFake((frame) => window.setTimeout(() => frame(performance.now())));
       const loader = TestBed.inject(GoogleMapsLoaderService) as any;
       loader.loadScript = () => Promise.reject(new Error('offline'));
       await component.toggleCurrentPositionMapVisibility({ preventDefault() {} });
@@ -170,6 +173,7 @@ describe('TripCatchComponent', () => {
       await component.toggleCurrentPositionMapVisibility({ preventDefault() {} });
       await fixture.whenStable();
       expect(component.currentMapUnavailable).toBeFalse();
+      expect(component.currentPositionMapReady).toBeTrue();
     });
   });
 });

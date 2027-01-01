@@ -10,7 +10,8 @@ Built with: Playwright, `sharp`, LocalStack (Docker).
 - `screenshots/capture.mjs` — adds made-up trips, takes the pictures and writes
   them to `angular/public/screens`.
 - `scripts/stack.mjs` — starts and stops LocalStack, the API and the site, on the
-  fixed ports 8000, 3000 and 4201. It stops with an error if one is in use.
+  fixed ports 8000, 3000 and 4201. It stops with an error if one is in use, or if
+  the API or the site exits while starting. Ctrl-C removes the container.
 
 ## How it works
 
