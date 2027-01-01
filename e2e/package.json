@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "screenshots": "node screenshots/capture.mjs"
+    "screenshots": "node screenshots/capture.mjs",
+    "test": "node --test scripts/processes.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

@@ -12,6 +12,9 @@ Built with: Playwright, `sharp`, LocalStack (Docker).
 - `scripts/stack.mjs` — starts and stops LocalStack, the API and the site, on the
   fixed ports 8000, 3000 and 4201. It stops with an error if one is in use, or if
   the API or the site exits while starting. Ctrl-C removes the container.
+- `scripts/processes.mjs` — the part of `stack.mjs` that runs the API and the
+  site, waits for them and stops everything, once, on request or on a signal.
+  `processes.test.mjs` tests it without starting anything.
 
 ## How it works
 
@@ -26,6 +29,12 @@ Built with: Playwright, `sharp`, LocalStack (Docker).
   there fails with the TypeScript version in use.
 
 ## Running / using this area
+
+`npm test` runs the tests, with nothing installed. `angular`'s
+`npm run test:scripts` runs them too, so CI does (`build` workflow,
+`test-angular` job).
+
+For the screenshots:
 
 Docker must be running, and `npm ci` done in `FishTrackerLambdaNode` and
 `angular`.

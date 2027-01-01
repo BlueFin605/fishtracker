@@ -16,7 +16,7 @@ Run `npm run build` to build the project (`ng build` alone lacks a generated fil
 
 ## Running unit tests
 
-Run `npm run test:headless` to run the tests of the build scripts and then the unit tests via [Karma](https://karma-runner.github.io), once. Use this in scripts and automated checks.
+Run `npm run test:headless` to run the tests of the build and screenshot-stack scripts and then the unit tests via [Karma](https://karma-runner.github.io), once. Use this in scripts and automated checks.
 
 `npm test` (`ng test`) opens Chrome and re-runs the unit tests as files change. It does not exit by itself.
 

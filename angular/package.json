@@ -9,7 +9,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "build:prod": "node scripts/build-env.mjs && ng build --configuration production",
-    "test:scripts": "node --test scripts/index-html.test.mjs",
+    "test:scripts": "node --test scripts/index-html.test.mjs ../e2e/scripts/processes.test.mjs",
     "test:headless": "npm run test:scripts && ng test --watch=false --browsers=ChromeHeadless"
   },
   "private": true,
