@@ -39,6 +39,10 @@
           },
           "configurations": {
             "production": {
+              "index": {
+                "input": "src/index.production.html",
+                "output": "index.html"
+              },
               "serviceWorker": "ngsw-config.json",
               "budgets": [
                 {

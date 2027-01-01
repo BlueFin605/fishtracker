@@ -28,9 +28,18 @@ JS for auth, Google Maps, IndexedDB (`idb`) for offline support.
   Everyone else sees the landing page.
 - `features/faq/faq-entries.ts` is the one list of questions. The FAQ page shows
   all of them and the landing page those with `onLanding`. `/faq#<id>` opens one.
-- Screenshots: set `heroShot` and each feature's `shot` in
-  `landing.component.ts`. Files go in `public/screens`. A slot with no picture
-  shows nothing.
+- Screenshots: `heroShot` and each feature's `shot` in `landing.component.ts`
+  name files in `public/screens`. `e2e/screenshots/capture.mjs` takes them (see
+  `e2e/SYSDOC.md`); run it again when a screen it shows changes. No group in
+  `ngsw-config.json` matches them, so installed apps do not download them.
+- Link preview: the fixed tags are in `src/index.html`. `scripts/build-env.mjs`
+  adds the `og:image` tags, using the origin of `NG_APP_COGNITO_REDIRECT_URI`,
+  and writes `src/index.production.html` (not committed) before `ng build`. So
+  build with `npm run build` or `build:prod`, not `ng build` alone. Without the
+  variable the build works but a shared link shows no picture.
+- A local build signs everyone in. To see the public pages, run
+  `sessionStorage.setItem('fishtracker.signedOut', '1')` and reload. The switch is
+  in `environment.local.ts`, so no other build has it.
 - `styles.css` styles every `section`, `h2`, `div` and `button`; the landing page
   sets these back in its own stylesheet.
 

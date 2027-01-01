@@ -5,10 +5,10 @@
     "ng": "ng",
     "start": "ng serve",
     "start:local": "ng serve --configuration local --port 4201 --host 0.0.0.0",
-    "build": "ng build",
+    "build": "node scripts/build-env.mjs && ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "build:prod": "ng build --configuration production",
+    "build:prod": "node scripts/build-env.mjs && ng build --configuration production",
     "test:headless": "ng test --watch=false --browsers=ChromeHeadless"
   },
   "private": true,

@@ -1,0 +1,13 @@
+{
+  "name": "fishtracker-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "screenshots": "node screenshots/capture.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "sharp": "^0.35.6"
+  }
+}

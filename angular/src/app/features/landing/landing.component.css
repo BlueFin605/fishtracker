@@ -127,6 +127,7 @@ ol {
 
 .features .shot {
   margin: 16px auto 0;
+  border: 1px solid #e0e0e0;
 }
 
 .number {

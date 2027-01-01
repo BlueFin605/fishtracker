@@ -23,6 +23,8 @@ for infrastructure. Local dev is orchestrated with .NET Aspire + LocalStack.
   Route53, SES. See `infrastructure/SYSDOC.md`.
 - `aspire/` — the local dev environment (Aspire + LocalStack) that runs the
   API and SPA together against emulated DynamoDB. See `aspire/SYSDOC.md`.
+- `e2e/` — takes the landing page's screenshots from a local stack. See
+  `e2e/SYSDOC.md`.
 - `FishTrackerLambda/` — stale build output only (not tracked in git, no
   source present); safe to ignore.
 

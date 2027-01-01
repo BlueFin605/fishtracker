@@ -38,7 +38,17 @@ describe('LandingComponent', () => {
     expect(all('landing-sign-in-again')[0].getAttribute('href')).toBe('/login');
   });
 
-  it('shows no empty picture while there are no screenshots', () => {
+  it('shows the app beside the pitch and with every feature', () => {
+    fixture.detectChanges();
+    const shots = Array.from(page.querySelectorAll<HTMLImageElement>('img.shot'));
+    expect(shots.length).toBe(6);
+    expect(new Set(shots.map(img => img.getAttribute('src'))).size).toBe(6);
+    expect(shots.filter(img => img.getAttribute('loading') !== 'lazy').length).toBe(1);
+  });
+
+  it('shows no empty picture where there is no screenshot', () => {
+    fixture.componentInstance.heroShot = undefined;
+    fixture.componentInstance.features = [{ title: 'Log', text: 'Text' }];
     fixture.detectChanges();
     expect(page.querySelectorAll('img.shot').length).toBe(0);
     expect(page.querySelector('.logo')).toBeTruthy();
