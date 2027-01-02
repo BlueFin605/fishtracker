@@ -58,7 +58,7 @@ describe('FaqComponent', () => {
     expect(link(page, 'faq-sign-in')?.getAttribute('href')).toBe('/login');
   });
 
-  it('leaves those links out for signed-in people, who have the header', async () => {
+  it('leaves those links out for signed-in people, who have their own navigation', async () => {
     signedIn = true;
     const page = await open('/faq');
     expect(link(page, 'faq-home')).toBeNull();

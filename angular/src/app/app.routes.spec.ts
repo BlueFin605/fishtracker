@@ -2,14 +2,22 @@ import { routes } from './app.routes';
 import { AuthGuard } from './auth.guard';
 import { LandingGuard } from './landing.guard';
 import { SetupGuard } from './setup.guard';
-import { OnlineOnlyGuard } from './online-only.guard';
 import { OfflineUserGuard } from './offline-user.guard';
 
 describe('app routes', () => {
   const find = (path: string) => routes.find(r => r.path === path)!;
 
-  it('/profile is online-only', () => {
-    expect(find('profile').canActivate).toContain(OnlineOnlyGuard);
+  it('/profile redirects to Settings', () => {
+    expect(find('profile').redirectTo).toBe('settings');
+    expect(find('profile').component).toBeUndefined();
+  });
+
+  it('/settings opens offline', () => {
+    expect(find('settings').canActivate).toEqual([AuthGuard]);
+  });
+
+  it('/more needs a session', () => {
+    expect(find('more').canActivate).toEqual([AuthGuard]);
   });
 
   it('/offline-user is guarded so it is only reachable when signed out', () => {

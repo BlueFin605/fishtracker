@@ -19,8 +19,8 @@ import type { FaqEntry } from './faq-entries';
       border-radius: 8px;
       background: #fff;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-      /* Clear of the sticky header when an address opens a question. */
-      scroll-margin-top: 80px;
+      /* Clear of the sync status at the top when an address opens a question. */
+      scroll-margin-top: 48px;
     }
     summary {
       display: flex;

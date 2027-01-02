@@ -1,23 +1,32 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { SettingsComponent } from './settings.component';
 import { IndexedDbService } from '../../services/offline/indexed-db.service';
 import { SyncService } from '../../services/offline/sync.service';
 import { AuthenticationService } from '../../services/authentication.service';
 import { UpdateService } from '../../services/update.service';
 import { ConnectivityService } from '../../services/connectivity.service';
+import { of } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { ApiService } from '../../services/api.service';
+import { FishTrackerSettingsService } from '../../services/fish-tracker-settings.service';
+import { SessionService } from '../../services/session.service';
+import { LOAD_PAGE } from '../../services/load-page';
 
 describe('SettingsComponent', () => {
   let db: jasmine.SpyObj<IndexedDbService>;
   let updates: jasmine.SpyObj<UpdateService> & { updateReady: boolean };
   let online: boolean;
+  let loadPage: jasmine.Spy;
 
   function create(): SettingsComponent {
-    return TestBed.runInInjectionContext(() => new SettingsComponent(
-      TestBed.inject(IndexedDbService), TestBed.inject(SyncService),
-      TestBed.inject(Router), TestBed.inject(AuthenticationService),
-      TestBed.inject(UpdateService), TestBed.inject(ConnectivityService)));
+    return TestBed.createComponent(SettingsComponent).componentInstance;
+  }
+
+  function render(): HTMLElement {
+    const fixture = TestBed.createComponent(SettingsComponent);
+    fixture.detectChanges();
+    return fixture.nativeElement;
   }
 
   beforeEach(() => {
@@ -27,14 +36,18 @@ describe('SettingsComponent', () => {
     updates = jasmine.createSpyObj('UpdateService', ['checkNow', 'showPrompt']) as any;
     updates.updateReady = false;
     online = true;
+    loadPage = jasmine.createSpy('loadPage');
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         { provide: IndexedDbService, useValue: db },
-        { provide: SyncService, useValue: {} },
-        { provide: Router, useValue: { navigate: () => {} } },
         { provide: AuthenticationService, useValue: {} },
         { provide: UpdateService, useValue: updates },
-        { provide: ConnectivityService, useValue: { isOnline: () => online } },
+        { provide: ConnectivityService, useValue: { isOnline: () => online, online$: of(false) } },
+        { provide: SessionService, useValue: { isProxy: false, displayName: 'Test User', displayEmail: 'test.user@example.com' } },
+        { provide: ApiService, useValue: {} },
+        { provide: FishTrackerSettingsService, useValue: {} },
+        { provide: LOAD_PAGE, useValue: loadPage },
       ],
     });
   });
@@ -45,6 +58,52 @@ describe('SettingsComponent', () => {
     const c = create();
     await c.clearCache();
     expect(del).toHaveBeenCalledWith('fishtracker-proxy-sub');
+  });
+
+  it('restarts the app on Trips after clearing, so services start again', async () => {
+    db.currentSubjectId.and.returnValue('sub-1');
+    spyOn(indexedDB, 'deleteDatabase');
+    await create().clearCache();
+    expect(loadPage).toHaveBeenCalledOnceWith('/trips');
+  });
+
+  it('warns about unsynced items, and keeps everything when the warning is refused', async () => {
+    db.getSyncQueueCount.and.resolveTo(2);
+    const del = spyOn(indexedDB, 'deleteDatabase');
+    const confirm = spyOn(window, 'confirm').and.returnValue(false);
+    await create().clearCache();
+    expect(confirm).toHaveBeenCalledWith('You have 2 unsynced item(s). Clearing the cache will lose this data. Continue?');
+    expect(del).not.toHaveBeenCalled();
+    expect(loadPage).not.toHaveBeenCalled();
+  });
+
+  it('counts the unsynced items again when clearing, not only when the page opened', async () => {
+    const c = create();
+    db.getSyncQueueCount.and.resolveTo(1);
+    spyOn(indexedDB, 'deleteDatabase');
+    const confirm = spyOn(window, 'confirm').and.returnValue(false);
+    await c.clearCache();
+    expect(confirm).toHaveBeenCalled();
+  });
+
+  it('shows the sections in order, with the name and email once', () => {
+    const page = render();
+    expect(Array.from(page.querySelectorAll('h2')).map(h => h.textContent!.trim()))
+      .toEqual(['Species', 'Account', 'This device', 'About']);
+    expect(page.textContent!.split('test.user@example.com').length - 1).toBe(1);
+    expect(page.textContent!.split('Test User').length - 1).toBe(1);
+  });
+
+  it('opens offline, saying the species need a connection', () => {
+    online = false;
+    expect(render().querySelector('[data-testid="species-offline"]')?.textContent).toContain('need a connection');
+  });
+
+  it('shows the version and a link to Debug under About', () => {
+    const page = render();
+    expect(page.querySelector('[data-testid="app-version"]')?.textContent).toContain('built ' + environment.buildDate);
+    expect(page.querySelector('a[href="/debug"]')).toBeTruthy();
+    expect(page.querySelector('[data-testid="check-for-updates"]')).toBeTruthy();
   });
 
   it('checkForUpdates reports an update when one is found', async () => {

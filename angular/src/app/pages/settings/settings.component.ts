@@ -1,12 +1,14 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { IndexedDbService } from '../../services/offline/indexed-db.service';
-import { SyncService } from '../../services/offline/sync.service';
 import { environment } from '../../../environments/environment';
-import { AuthenticationService } from '../../services/authentication.service';
 import { UpdateService } from '../../services/update.service';
 import { ConnectivityService } from '../../services/connectivity.service';
+import { SessionService } from '../../services/session.service';
+import { LOAD_PAGE } from '../../services/load-page';
+import { appVersion } from '../../app-version';
+import { SpeciesSettingsComponent } from './species-settings.component';
 
 @Component({
   standalone: true,
@@ -14,24 +16,23 @@ import { ConnectivityService } from '../../services/connectivity.service';
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink, SpeciesSettingsComponent],
 })
 export class SettingsComponent {
+  private readonly db = inject(IndexedDbService);
+  private readonly updates = inject(UpdateService);
+  private readonly connectivity = inject(ConnectivityService);
+  private readonly loadPage = inject(LOAD_PAGE);
+  private readonly changes = inject(ChangeDetectorRef);
+  protected readonly session = inject(SessionService);
+
   pendingCount = 0;
-  cacheCleared = false;
-  buildVersion = environment.buildVersion;
+  buildVersion = appVersion();
   buildDate = environment.buildDate;
   updateStatus = '';
 
-  constructor(
-    private db: IndexedDbService,
-    private syncService: SyncService,
-    private router: Router,
-    public authService: AuthenticationService,
-    private updates: UpdateService,
-    private connectivity: ConnectivityService,
-  ) {
-    this.loadPendingCount();
+  constructor() {
+    void this.loadPendingCount();
   }
 
   async loadPendingCount(): Promise<void> {
@@ -40,9 +41,12 @@ export class SettingsComponent {
     } catch {
       this.pendingCount = 0;
     }
+    this.changes.markForCheck();
   }
 
   async clearCache(): Promise<void> {
+    // Counted again now: more may be waiting than when the page opened.
+    await this.loadPendingCount();
     if (this.pendingCount > 0) {
       const confirmed = confirm(
         `You have ${this.pendingCount} unsynced item(s). Clearing the cache will lose this data. Continue?`
@@ -51,15 +55,13 @@ export class SettingsComponent {
     }
 
     try {
-      // Delete the user's IndexedDB database
-      const dbName = `fishtracker-${this.getSubject()}`;
-      // Close the current connection first
-      indexedDB.deleteDatabase(dbName);
-      this.cacheCleared = true;
-      this.pendingCount = 0;
+      indexedDB.deleteDatabase(`fishtracker-${this.db.currentSubjectId()}`);
     } catch (e) {
       console.error('Failed to clear cache', e);
+      return;
     }
+    // A full load closes the open database, which lets the delete finish, and starts the services again.
+    this.loadPage('/trips');
   }
 
   async checkForUpdates(): Promise<void> {
@@ -75,18 +77,6 @@ export class SettingsComponent {
     } else {
       this.updateStatus = 'You are on the latest version';
     }
-  }
-
-  goBack(): void {
-    if (this.cacheCleared) {
-      // Force a full reload to reinitialize services
-      window.location.href = '/trips';
-    } else {
-      this.router.navigate(['/trips']);
-    }
-  }
-
-  private getSubject(): string {
-    return this.db.currentSubjectId();
+    this.changes.markForCheck();
   }
 }

@@ -1,0 +1,59 @@
+button {
+  min-height: 48px;
+}
+
+.field {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+legend,
+.field label {
+  padding: 0;
+  color: #1a3a5c;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.hint {
+  margin: 0 0 10px;
+  color: #616161;
+  font-size: 0.85rem;
+}
+
+select {
+  min-height: 48px;
+}
+
+.add-row {
+  display: flex;
+  gap: 8px;
+}
+
+.add-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.save {
+  width: 100%;
+  background: #2e7d32;
+}
+
+.save:hover {
+  background: #1b5e20;
+}
+
+.save:disabled {
+  background: #bdbdbd;
+}
+
+.success {
+  color: #1b5e20;
+}
+
+.error {
+  color: #b71c1c;
+}

@@ -1,48 +1,33 @@
 <div class="settings-container">
-  <h2>Settings</h2>
+  <h1>Settings</h1>
 
-  <div class="settings-section">
-    <h3>Local Data</h3>
-    <div class="setting-row">
-      <div class="setting-info">
-        <span class="setting-label">Cached data</span>
-        <span class="setting-hint">Trips, catches, and profile stored on this device for offline use.</span>
-        <span class="setting-hint" *ngIf="pendingCount > 0">{{ pendingCount }} item(s) waiting to sync.</span>
-      </div>
-      <button class="clear-button" (click)="clearCache()" [disabled]="cacheCleared">
-        {{ cacheCleared ? 'Cleared' : 'Clear Cache' }}
-      </button>
-    </div>
-    <div class="success-message" *ngIf="cacheCleared">
-      Cache cleared. Data will be re-downloaded from the server.
-    </div>
-  </div>
+  <app-species-settings />
 
-  <div class="settings-section">
-    <h3>Account</h3>
-    <div class="setting-row">
-      <div class="setting-info">
-        <span class="setting-label" *ngIf="authService.userDisplayName">{{ authService.userDisplayName }}</span>
-        <span class="setting-hint" *ngIf="authService.userEmail">{{ authService.userEmail }}</span>
-      </div>
-    </div>
-  </div>
+  <section aria-labelledby="account-heading">
+    <h2 id="account-heading">Account</h2>
+    @if (session.displayName && session.displayName !== session.displayEmail) {
+      <p class="name">{{ session.displayName }}</p>
+    }
+    <p class="hint">{{ session.displayEmail }}</p>
+  </section>
 
-  <div class="settings-section">
-    <h3>App</h3>
-    <div class="setting-row">
-      <div class="setting-info">
-        <span class="setting-label">Version</span>
-        <span class="setting-hint">v{{ buildVersion }} · built {{ buildDate }}</span>
-      </div>
-      <button class="clear-button" (click)="checkForUpdates()">Check for updates</button>
-    </div>
-    <p class="success-message" *ngIf="updateStatus">{{ updateStatus }}</p>
-  </div>
+  <section aria-labelledby="device-heading">
+    <h2 id="device-heading">This device</h2>
+    <p>Trips, catches and your profile are saved on this device for offline use.</p>
+    @if (pendingCount > 0) {
+      <p class="hint">{{ pendingCount }} item(s) waiting to sync.</p>
+    } @else {
+      <p class="hint">Nothing is waiting to sync.</p>
+    }
+    <p class="hint">Clearing restarts the app. Saved data is downloaded again from the server.</p>
+    <button type="button" class="danger" data-testid="clear-data" (click)="clearCache()">Clear saved data</button>
+  </section>
 
-  <div class="button-group">
-    <button class="back-button" (click)="goBack()">Back</button>
-  </div>
-
-  <div class="version-info">v{{ buildVersion }}</div>
+  <section aria-labelledby="about-heading">
+    <h2 id="about-heading">About</h2>
+    <p data-testid="app-version">Version {{ buildVersion }} · built {{ buildDate }}</p>
+    <button type="button" data-testid="check-for-updates" (click)="checkForUpdates()">Check for updates</button>
+    <p class="status" role="status">{{ updateStatus }}</p>
+    <a class="debug" routerLink="/debug">Debug</a>
+  </section>
 </div>

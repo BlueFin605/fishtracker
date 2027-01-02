@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { TripsComponent } from './trips.component';
 
@@ -8,7 +9,8 @@ describe('TripsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TripsComponent]
+      imports: [TripsComponent],
+      providers: [provideRouter([])]
     })
     .compileComponents();
 
@@ -19,5 +21,10 @@ describe('TripsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('starts a trip from the top of the page', () => {
+    const start = fixture.nativeElement.querySelector('[data-testid="start-trip"]');
+    expect(start.getAttribute('href')).toBe('/newtrip');
   });
 });

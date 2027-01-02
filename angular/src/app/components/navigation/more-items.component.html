@@ -1,0 +1,18 @@
+<ul>
+  @for (link of links; track link.path) {
+    <li>
+      <a class="item" [routerLink]="link.path" [attr.aria-current]="currentOf(link, path())" [attr.data-testid]="link.testId">
+        <i class="fas fa-fw {{ link.icon }}" aria-hidden="true"></i>{{ link.label }}
+      </a>
+    </li>
+  }
+</ul>
+<div class="account">
+  <button type="button" class="item sign-out" data-testid="sign-out" (click)="signOut()">
+    <i class="fas fa-fw fa-right-from-bracket" aria-hidden="true"></i><span>Sign out</span>
+  </button>
+  <div class="who">
+    <span class="email" data-testid="nav-email" [title]="session.displayEmail">{{ session.displayEmail }}</span>
+    <span data-testid="nav-version">{{ version }}</span>
+  </div>
+</div>

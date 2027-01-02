@@ -1,19 +1,20 @@
 # Angular frontend — FishTracker
 
 What this is: the FishTracker SPA — trip/catch logging, map views, sharing,
-profile and settings screens, Cognito login.
+the Settings page, Cognito login.
 
-Built with: Angular 21, Angular Material, `aws-amplify` / Cognito Identity
+Built with: Angular 22, Angular Material, `aws-amplify` / Cognito Identity
 JS for auth, Google Maps, IndexedDB (`idb`) for offline support.
 
 ## Where things are
 
 - `src/app/pages/` — routed screens (trips, trip-catch, new-trip, shared-map,
-  my-shares, settings, profile, login, callback, setup, debug-display).
+  my-shares, settings, more, login, callback, setup, debug-display).
 - `src/app/features/` — the public pages: `landing` (at `/`) and `faq` (at
   `/faq`).
-- `src/app/components/` — shared UI (header, auth-button, species-selector,
-  size-legend, share-watermark, token-display, date-format).
+- `src/app/components/` — shared UI (navigation, sync-status, offline-banner,
+  auth-button, species-selector, size-legend, share-watermark, token-display,
+  date-format).
 - `src/app/services/` — API client and app services; `services/offline/` —
   offline/local-cache support.
 
@@ -43,13 +44,44 @@ JS for auth, Google Maps, IndexedDB (`idb`) for offline support.
 - `styles.css` styles every `section`, `h2`, `div` and `button`; the landing page
   sets these back in its own stylesheet.
 
-## Account menu
+## Navigation
 
-`components/header` has a round button at the top right. Its menu holds, in
-order: who is signed in, Preferences, Settings, FAQ, Debug, Sign out, and the
-version `<deploy run number> (<app commit>)`, which the deploy workflow writes
-over `BUILD_VERSION` in `environments/environment.ts` (a build without it shows
-`dev`). In proxy mode, Sign out only leaves the offline user.
+`components/navigation` is the app's frame, shown to anyone with a session
+(including an offline user) and to nobody else.
+
+- Two main places, Trips and My shares (`places.ts`). "Start trip" is a button on
+  the Trips page, not a place.
+- From 768px: a sidebar with the places at the top and the More items at the
+  bottom. Narrower: bottom tabs, the places and then More, which opens `/more`.
+  `/more` on a wide screen goes to `/settings`.
+- `places.ts` also holds the one list of More links (Settings, FAQ) and which
+  addresses mark which entry as current. `more-items.component` shows them with
+  Sign out, the email and the version, in the sidebar and on `/more`.
+- `services/sign-out.service.ts` is what Sign out does. Standing in for an
+  offline user, it only leaves that user and goes to `/offline-user`.
+- During first-time `/setup`, Trips is hidden as it would only lead back there.
+- The tabs are fixed to the bottom. `styles.css` gives the page room for them
+  (`--tabs-height`) and lifts snack bars above them.
+- `components/sync-status` sits at the top of every signed-in page while changes
+  are syncing, waiting, or need a new sign-in.
+
+## Settings
+
+One page, `/settings` (`pages/settings`), which opens offline. `/profile`
+redirects to it. Its sections:
+
+- **Species** (`species-settings.component`): the default and own species. Read
+  from and saved to the API, so it says it needs a connection when offline or
+  standing in for an offline user, and loads when the connection returns.
+- **Account**: name and email.
+- **This device**: how many items wait to sync, and clearing saved data, which
+  warns if any would be lost and then restarts the app with a full page load.
+- **About**: version and build date, "Check for updates", and a link to
+  `/debug`.
+
+The version is `<deploy run number> (<app commit>)`, which the deploy workflow
+writes over `BUILD_VERSION` in `environments/environment.ts` (a build without it
+shows `dev`). It writes `BUILD_DATE` the same way.
 
 ## Offline session handling
 
@@ -99,9 +131,6 @@ writes queued, sync later). Pieces in `src/app/services/` unless noted:
   `Error('offline')` when offline, and map views (`shared-map`, `trip-catch`)
   show an "Offline: map unavailable" placeholder. Trip-catch geolocation is
   time-bounded and refreshed at save unless the position was set manually.
-- Settings has an "App" section: version, build date and "Check for updates".
-  The deploy workflow substitutes `BUILD_DATE` in `environments/environment.ts`
-  at build time.
 
 ## Running / using this area
 
