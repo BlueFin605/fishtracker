@@ -1,16 +1,20 @@
 <div class="container">
   <h2>My shares</h2>
   <nav class="tabs">
-    <button [class.active]="tab==='sent'"     (click)="switchTo('sent')">Sent</button>
-    <button [class.active]="tab==='received'" (click)="switchTo('received')">Received</button>
+    <button [class.active]="tab()==='sent'"     (click)="switchTo('sent')">Sent</button>
+    <button [class.active]="tab()==='received'" (click)="switchTo('received')">Received</button>
   </nav>
 
-  <div *ngIf="loading">Loading...</div>
+  <div *ngIf="loading()" role="status">Loading...</div>
+  <div *ngIf="failed()" role="alert">
+    <p>Could not load your shares.</p>
+    <button type="button" data-testid="retry" (click)="reload()">Try again</button>
+  </div>
 
-  <table *ngIf="tab==='sent' && !loading">
+  <table *ngIf="tab()==='sent' && !loading() && !failed()">
     <thead><tr><th>Recipient</th><th>Created</th><th>Expires</th><th>Trips</th><th>Catches</th><th>Views</th><th>Status</th><th></th></tr></thead>
     <tbody>
-      <tr *ngFor="let s of sent">
+      <tr *ngFor="let s of sent()">
         <td>{{ s.recipientEmail }}</td>
         <td>{{ s.createdAt | date:'mediumDate' }}</td>
         <td>{{ s.expiresAt ? (s.expiresAt | date:'mediumDate') : '-' }}</td>
@@ -26,10 +30,10 @@
     </tbody>
   </table>
 
-  <table *ngIf="tab==='received' && !loading">
+  <table *ngIf="tab()==='received' && !loading() && !failed()">
     <thead><tr><th>Sender</th><th>Created</th><th>Expires</th><th>Trips</th><th>Catches</th><th>Status</th><th></th></tr></thead>
     <tbody>
-      <tr *ngFor="let s of received">
+      <tr *ngFor="let s of received()">
         <td>{{ s.ownerDisplayName }}</td>
         <td>{{ s.createdAt | date:'mediumDate' }}</td>
         <td>{{ s.expiresAt ? (s.expiresAt | date:'mediumDate') : '-' }}</td>
