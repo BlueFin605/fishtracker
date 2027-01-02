@@ -3,7 +3,7 @@
 
   <div *ngIf="step === 1">
     <h2>Step 1: Select your species</h2>
-    <p>Choose the fish you typically target. You can always change this later in your profile.</p>
+    <p>Choose the fish you typically target. You can always change this later in Settings.</p>
 
     <app-species-selector [speciesList]="settings.species" [(selectedSpecies)]="selectedSpecies"></app-species-selector>
 

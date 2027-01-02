@@ -49,8 +49,8 @@ const swipeTo = (page, heading) =>
     cell.closest('table').scrollLeft += cell.getBoundingClientRect().left - cell.closest('table').getBoundingClientRect().left;
   });
 
-/** Puts an element just under the app's header, which stays at the top. */
-const toTop = (locator) => locator.evaluate((element) => window.scrollBy(0, element.getBoundingClientRect().top - 84));
+/** Puts an element near the top, leaving room for the sync status that can show there. */
+const toTop = (locator) => locator.evaluate((element) => window.scrollBy(0, element.getBoundingClientRect().top - 48));
 
 const shots = new Map();
 async function take(page, name) {
@@ -100,6 +100,8 @@ try {
   await page.goto(`/trip/${encodeURIComponent(open)}`);
   await page.getByRole('button', { name: 'Very Large Snapper' }).waitFor();
   await page.waitForLoadState('networkidle'); // the trip is shown from the device first, then again from the API
+  // From the species buttons down, so every size button is clear of the bottom tabs.
+  await page.locator('.species-buttons').evaluate((row) => window.scrollBy(0, row.getBoundingClientRect().top - 4));
   const log = await take(page, 'log');
 
   await page.setViewportSize(FEATURE);

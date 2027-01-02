@@ -1,0 +1,59 @@
+<section aria-labelledby="species-heading">
+  <h2 id="species-heading">Species</h2>
+
+  @if (state !== 'ready') {
+    @if (!signedInForReal) {
+      <p data-testid="species-offline">Sign in to see and change your species.</p>
+    } @else if (!online) {
+      <p data-testid="species-offline">Your species need a connection. They will load when you are back online.</p>
+    } @else if (state === 'failed') {
+      <p class="error" role="alert">Couldn't load your species.</p>
+      <button type="button" data-testid="retry-species" (click)="load()">Try again</button>
+    } @else {
+      <p role="status">Loading your species...</p>
+    }
+  } @else {
+    <form (ngSubmit)="save()">
+      <div class="field">
+        <label for="defaultSpecies">Default species</label>
+        <p class="hint">Used for one-tap catch recording in simple mode.</p>
+        <select id="defaultSpecies" [(ngModel)]="profileDetails.defaultSpecies" name="defaultSpecies">
+          @for (species of profileDetails.species; track species) {
+            <option [value]="species">{{ species }}</option>
+          }
+        </select>
+      </div>
+
+      <fieldset class="field">
+        <legend>Your species</legend>
+        <p class="hint">Select the species you typically target. These appear on your trips.</p>
+        <app-species-selector [speciesList]="settings.species" [(selectedSpecies)]="profileDetails.species"></app-species-selector>
+      </fieldset>
+
+      <div class="field">
+        <label for="newSpecies">Add a new species</label>
+        <p class="hint">Can't find your species? Add it for everyone to use.</p>
+        <div class="add-row">
+          <input id="newSpecies" type="text" [(ngModel)]="newSpeciesName" name="newSpeciesName" placeholder="e.g. Kahawai"
+                 (keydown.enter)="$event.preventDefault(); addSpecies()">
+          <button type="button" (click)="addSpecies()" [disabled]="!canSend">Add</button>
+        </div>
+        @if (addSpeciesError) {
+          <p class="error" role="alert">{{ addSpeciesError }}</p>
+        }
+      </div>
+
+      @if (!canSend) {
+        <p role="status">You are offline. Saving needs a connection.</p>
+      }
+      @if (saveSuccess) {
+        <p class="success" role="status">Species saved.</p>
+      }
+      @if (saveError) {
+        <p class="error" role="alert">Failed to save your species. Please try again.</p>
+      }
+
+      <button type="submit" class="save" data-testid="save-species" [disabled]="!canSend">Save species</button>
+    </form>
+  }
+</section>

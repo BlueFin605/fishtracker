@@ -3,3 +3,32 @@
   font-size: 0.75rem;
   margin-left: 4px;
 }
+
+.start-trip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  background: #2e7d32;
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.start-trip:hover {
+  background: #1b5e20;
+}
+
+/* A wide table scrolls inside its card, beside the sidebar. */
+section {
+  overflow-x: auto;
+}
+
+@media (min-width: 768px) {
+  .start-trip {
+    width: 220px;
+  }
+}

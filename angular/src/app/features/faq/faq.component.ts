@@ -10,7 +10,7 @@ import { FaqListComponent } from './faq-list.component';
   selector: 'app-faq',
   imports: [RouterLink, FaqListComponent],
   template: `
-    <!-- Signed-in people have the header instead. -->
+    <!-- Signed-in people have the app's navigation instead. -->
     @if (!session.signedIn) {
       <nav aria-label="Main">
         <a routerLink="/" data-testid="faq-home">About FishTracker</a>

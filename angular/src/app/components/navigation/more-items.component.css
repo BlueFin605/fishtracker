@@ -1,0 +1,111 @@
+:host {
+  display: block;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+div {
+  margin: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.8rem;
+}
+
+.email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In the sidebar: white on the app's blue, with who is signed in beside Sign out. */
+:host(.in-sidebar) .item {
+  color: #fff;
+  background: none;
+}
+
+:host(.in-sidebar) a.item:hover,
+:host(.in-sidebar) button.item:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+:host(.in-sidebar) a.item[aria-current] {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+:host(.in-sidebar) .account {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+:host(.in-sidebar) .sign-out {
+  flex: none;
+  justify-content: center;
+  width: auto;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  font-size: 0.85rem;
+}
+
+/* Words without the icon, to leave the email as much of the row as possible. */
+:host(.in-sidebar) .sign-out i {
+  display: none;
+}
+
+:host(.in-sidebar) .who {
+  flex: 1;
+  color: #cfd8e3;
+}
+
+/* On the More page: a list on a white card. */
+:host(.on-page) {
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+:host(.on-page) .item {
+  min-height: 56px;
+  color: #1a3a5c;
+  background: none;
+  text-align: left;
+}
+
+:host(.on-page) a.item:hover,
+:host(.on-page) button.item:hover {
+  background: #e8edf2;
+}
+
+:host(.on-page) .who {
+  padding: 12px;
+  border-top: 1px solid #e0e0e0;
+  color: #616161;
+  font-size: 0.85rem;
+}

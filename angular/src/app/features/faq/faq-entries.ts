@@ -45,7 +45,7 @@ export const FAQ: readonly FaqEntry[] = [
     id: 'offline',
     question: 'Does it work without a signal?',
     answer:
-      'Yes, once you have signed in and set up on that device. You can start a trip, log catches and end the trip, and they are sent when you have a connection again. Maps, sharing and preferences need a connection.',
+      'Yes, once you have signed in and set up on that device. You can start a trip, log catches and end the trip, and they are sent when you have a connection again. Maps, sharing and changing your species need a connection.',
     onLanding: true,
   },
   {
@@ -63,7 +63,7 @@ export const FAQ: readonly FaqEntry[] = [
   {
     id: 'species',
     question: 'What if my species is not listed?',
-    answer: 'Add it in Preferences, or when you first set up. It is then there for everyone to use.',
+    answer: 'Add it in Settings, or when you first set up. It is then there for everyone to use.',
   },
   {
     id: 'install',

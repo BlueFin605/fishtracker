@@ -1,0 +1,30 @@
+@if (session.signedIn) {
+  @if (wide()) {
+    <div class="sidebar">
+      <div class="brand">
+        <img src="favicon.png" alt="" width="32" height="32"><span>FishTracker</span>
+      </div>
+      <nav aria-label="Main">
+        @for (place of places(); track place.path) {
+          <a class="place" [routerLink]="place.path" [attr.aria-current]="currentOf(place, path())" [attr.data-testid]="place.testId">
+            <i class="fas fa-fw {{ place.icon }}" aria-hidden="true"></i>{{ place.label }}
+          </a>
+        }
+      </nav>
+      <nav aria-label="More">
+        <app-more-items layout="sidebar" />
+      </nav>
+    </div>
+  } @else {
+    <nav class="bottom-tabs" aria-label="Main">
+      @for (place of places(); track place.path) {
+        <a class="tab" [routerLink]="place.path" [attr.aria-current]="currentOf(place, path())" [attr.data-testid]="place.testId">
+          <i class="fas {{ place.icon }}" aria-hidden="true"></i><span>{{ place.label }}</span>
+        </a>
+      }
+      <a class="tab" [routerLink]="moreTab.path" [attr.aria-current]="currentOf(moreTab, path())" [attr.data-testid]="moreTab.testId">
+        <i class="fas {{ moreTab.icon }}" aria-hidden="true"></i><span>{{ moreTab.label }}</span>
+      </a>
+    </nav>
+  }
+}

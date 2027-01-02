@@ -4,7 +4,9 @@ import { Router, NavigationStart, NavigationEnd, NavigationCancel, NavigationErr
 import { CommonModule } from '@angular/common'; // Import CommonModule
 import { Observable } from 'rxjs';
 import { GoogleMapsLoaderService } from './google-maps-loader.service';
-import { HeaderComponent } from './components/header/header.component';
+import { NavigationComponent } from './components/navigation/navigation.component';
+import { UpdateBarComponent } from './components/update-bar/update-bar.component';
+import { SyncStatusComponent } from './components/sync-status/sync-status.component';
 import { OfflineBannerComponent } from './components/offline-banner/offline-banner.component';
 import { LoadingService } from './services/loading.service';
 import { LoadingSpinnerComponent } from './loading-spinner/loading-spinner.component';
@@ -16,7 +18,9 @@ import { AuthenticationService } from './services/authentication.service';
   imports: [
     CommonModule,
     RouterOutlet,
-    HeaderComponent,
+    NavigationComponent,
+    SyncStatusComponent,
+    UpdateBarComponent,
     OfflineBannerComponent,
     LoadingSpinnerComponent
   ],

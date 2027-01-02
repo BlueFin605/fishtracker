@@ -3,7 +3,7 @@ import { TripCatchComponent } from './pages/trip-catch/trip-catch.component';
 import { DebugDisplayComponent } from './pages/debug-display/debug-display.component';
 import { TripsComponent } from './pages/trips/trips.component';
 import { NewTripComponent } from './pages/new-trip/new-trip.component';
-import { ProfileComponent} from './pages/profile/profile.component';
+import { MoreComponent } from './pages/more/more.component';
 import { CallbackComponent } from './pages/callback/callback.component';
 import { SetupComponent } from './pages/setup/setup.component';
 import { SettingsComponent } from './pages/settings/settings.component';
@@ -28,7 +28,8 @@ export const routes: Routes = [
     { path: 'trips', component: TripsComponent, canActivate: [AuthGuard, SetupGuard]  },
     { path: 'newtrip', component: NewTripComponent, canActivate: [AuthGuard, SetupGuard]  },
     { path: 'debug', component: DebugDisplayComponent, canActivate: [AuthGuard]  },
-    { path: 'profile', component: ProfileComponent, canActivate: [AuthGuard, OnlineOnlyGuard]  },
+    { path: 'profile', redirectTo: 'settings' },
+    { path: 'more', component: MoreComponent, canActivate: [AuthGuard] },
     { path: 'settings', component: SettingsComponent, canActivate: [AuthGuard]  },
     { path: 'shared/:shareId', component: SharedMapPageComponent, canActivate: [AuthGuard, OnlineOnlyGuard] },
     { path: 'shares', component: MySharesPageComponent, canActivate: [AuthGuard, OnlineOnlyGuard] },

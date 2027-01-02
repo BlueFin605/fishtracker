@@ -1,7 +1,7 @@
 import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TripDetails } from '../../services/api.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FishTrackerSettingsService } from '../../services/fish-tracker-settings.service';
 import { OfflineDataService } from '../../services/offline/offline-data.service';
 import { DateFormatModule } from '../../components/date-format/date-format.module';
@@ -11,7 +11,7 @@ import { ShareDialogComponent, ShareDialogTripOption } from '../share-dialog/sha
 @Component({
   selector: 'app-trips',
   standalone: true,
-  imports: [CommonModule, DateFormatModule, ShareDialogComponent],
+  imports: [CommonModule, RouterLink, DateFormatModule, ShareDialogComponent],
   templateUrl: './trips.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './trips.component.css'

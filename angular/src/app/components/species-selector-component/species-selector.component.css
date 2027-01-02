@@ -7,7 +7,10 @@
 .checkbox-container {
   display: flex;
   align-items: center;
-  padding: 8px 10px;
+  min-height: 48px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 10px;
   border: 1px solid #e0e0e0;
   border-radius: 6px;
   background: #fff;
@@ -28,7 +31,12 @@
 }
 
 .checkbox-container label {
-  margin-left: 8px;
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding-left: 8px;
   font-size: 0.95rem;
   cursor: pointer;
   user-select: none;
