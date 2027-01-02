@@ -100,6 +100,8 @@ try {
   await page.goto(`/trip/${encodeURIComponent(open)}`);
   await page.getByRole('button', { name: 'Very Large Snapper' }).waitFor();
   await page.waitForLoadState('networkidle'); // the trip is shown from the device first, then again from the API
+  // From the species buttons down, so every size button is clear of the bottom tabs.
+  await page.locator('.species-buttons').evaluate((row) => window.scrollBy(0, row.getBoundingClientRect().top - 4));
   const log = await take(page, 'log');
 
   await page.setViewportSize(FEATURE);
