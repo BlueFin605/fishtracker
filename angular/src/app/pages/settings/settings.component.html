@@ -25,6 +25,9 @@
     }
     <p class="hint">Clearing restarts the app. Saved data is downloaded again from the server.</p>
     <button type="button" class="danger" data-testid="clear-data" (click)="clearCache()">Clear saved data</button>
+    @if (clearFailed) {
+      <p class="error" role="alert" data-testid="clear-failed">Could not clear the saved data. Please try again.</p>
+    }
   </section>
 
   <section aria-labelledby="about-heading">

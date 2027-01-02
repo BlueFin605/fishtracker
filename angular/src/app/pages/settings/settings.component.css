@@ -37,6 +37,11 @@ button {
   background: #8e0000;
 }
 
+.error {
+  margin-top: 8px;
+  color: #b71c1c;
+}
+
 .status {
   color: #1b5e20;
 }

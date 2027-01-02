@@ -29,6 +29,17 @@ describe('SettingsComponent', () => {
     return fixture.nativeElement;
   }
 
+  /** Answers the delete the way the browser would, or not at all. */
+  function stubDelete(outcome: 'success' | 'error' | 'blocked' | 'silent'): jasmine.Spy {
+    return spyOn(indexedDB, 'deleteDatabase').and.callFake(() => {
+      const request = {} as IDBOpenDBRequest;
+      if (outcome !== 'silent') {
+        queueMicrotask(() => request[`on${outcome}`]?.call(request, new Event(outcome) as IDBVersionChangeEvent));
+      }
+      return request;
+    });
+  }
+
   beforeEach(() => {
     localStorage.clear();
     db = jasmine.createSpyObj('IndexedDbService', ['getSyncQueueCount', 'currentSubjectId']);
@@ -54,7 +65,7 @@ describe('SettingsComponent', () => {
 
   it('clear cache targets the proxy subject database when there are no tokens', async () => {
     db.currentSubjectId.and.returnValue('proxy-sub');
-    const del = spyOn(indexedDB, 'deleteDatabase');
+    const del = stubDelete('success');
     const c = create();
     await c.clearCache();
     expect(del).toHaveBeenCalledWith('fishtracker-proxy-sub');
@@ -62,14 +73,53 @@ describe('SettingsComponent', () => {
 
   it('restarts the app on Trips after clearing, so services start again', async () => {
     db.currentSubjectId.and.returnValue('sub-1');
-    spyOn(indexedDB, 'deleteDatabase');
+    stubDelete('success');
     await create().clearCache();
+    expect(loadPage).toHaveBeenCalledOnceWith('/trips');
+  });
+
+  it('says it could not clear, and does not reload, when the delete fails', async () => {
+    stubDelete('error');
+    const fixture = TestBed.createComponent(SettingsComponent);
+    await fixture.componentInstance.clearCache();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="clear-failed"]').textContent).toContain('Could not clear');
+    expect(loadPage).not.toHaveBeenCalled();
+  });
+
+  it('says so when the delete cannot even be asked for', async () => {
+    spyOn(indexedDB, 'deleteDatabase').and.throwError('denied');
+    const c = create();
+    await c.clearCache();
+    expect(c.clearFailed).toBeTrue();
+    expect(loadPage).not.toHaveBeenCalled();
+  });
+
+  it('restarts when our own open connection blocks the delete, which the restart lets finish', async () => {
+    stubDelete('blocked');
+    await create().clearCache();
+    expect(loadPage).toHaveBeenCalledOnceWith('/trips');
+  });
+
+  it('restarts rather than hang when the browser never answers', async () => {
+    stubDelete('silent');
+    const c = create();
+    jasmine.clock().install();
+    try {
+      const clearing = c.clearCache();
+      // Let the count finish and the delete be asked for before moving the clock.
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+      jasmine.clock().tick(5000);
+      await clearing;
+    } finally {
+      jasmine.clock().uninstall();
+    }
     expect(loadPage).toHaveBeenCalledOnceWith('/trips');
   });
 
   it('warns about unsynced items, and keeps everything when the warning is refused', async () => {
     db.getSyncQueueCount.and.resolveTo(2);
-    const del = spyOn(indexedDB, 'deleteDatabase');
+    const del = stubDelete('success');
     const confirm = spyOn(window, 'confirm').and.returnValue(false);
     await create().clearCache();
     expect(confirm).toHaveBeenCalledWith('You have 2 unsynced item(s). Clearing the cache will lose this data. Continue?');
@@ -80,7 +130,7 @@ describe('SettingsComponent', () => {
   it('counts the unsynced items again when clearing, not only when the page opened', async () => {
     const c = create();
     db.getSyncQueueCount.and.resolveTo(1);
-    spyOn(indexedDB, 'deleteDatabase');
+    stubDelete('success');
     const confirm = spyOn(window, 'confirm').and.returnValue(false);
     await c.clearCache();
     expect(confirm).toHaveBeenCalled();
@@ -91,7 +141,7 @@ describe('SettingsComponent', () => {
   it('asks before clearing when the waiting count cannot be read', async () => {
     db.getSyncQueueCount.and.rejectWith(new Error('broken'));
     db.currentSubjectId.and.returnValue('sub-1');
-    const del = spyOn(indexedDB, 'deleteDatabase');
+    const del = stubDelete('success');
     const confirm = spyOn(window, 'confirm').and.returnValue(true);
     await create().clearCache();
     expect(confirm).toHaveBeenCalledWith(UNKNOWN);
@@ -101,7 +151,7 @@ describe('SettingsComponent', () => {
 
   it('keeps the data and does not reload when that warning is refused', async () => {
     db.getSyncQueueCount.and.rejectWith(new Error('broken'));
-    const del = spyOn(indexedDB, 'deleteDatabase');
+    const del = stubDelete('success');
     spyOn(window, 'confirm').and.returnValue(false);
     await create().clearCache();
     expect(del).not.toHaveBeenCalled();

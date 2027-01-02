@@ -76,7 +76,8 @@ redirects to it. Its sections:
   standing in for an offline user, and loads when the connection returns.
 - **Account**: name and email.
 - **This device**: how many items wait to sync, and clearing saved data, which
-  warns if any would be lost and then restarts the app with a full page load.
+  warns if any would be lost and then restarts the app with a full page load. A
+  delete the browser refuses is shown, with no restart.
 - **About**: version and build date, "Check for updates", and a link to
   `/debug`.
 

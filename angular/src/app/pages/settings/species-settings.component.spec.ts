@@ -135,6 +135,21 @@ describe('SpeciesSettingsComponent', () => {
     expect(fixture.componentInstance.newSpeciesName).toBe('');
   });
 
+  it('saves the chosen species and default, and says so', async () => {
+    api.postProfile.and.returnValue(of({ species: ['Snapper', 'Kahawai'], defaultSpecies: 'Kahawai' }));
+    const page = await render();
+    page.querySelector<HTMLInputElement>('input[value="Kahawai"]')!.click();
+    await settle();
+    const select = page.querySelector<HTMLSelectElement>('#defaultSpecies')!;
+    select.value = 'Kahawai';
+    select.dispatchEvent(new Event('change'));
+    await settle();
+    find(page, 'save-species')!.click();
+    await settle();
+    expect(api.postProfile).toHaveBeenCalledOnceWith({ species: ['Snapper', 'Kahawai'], defaultSpecies: 'Kahawai' });
+    expect(page.textContent).toContain('Species saved.');
+  });
+
   it('shows a failed save', async () => {
     api.postProfile.and.returnValue(throwError(() => new Error('down')));
     const page = await render();

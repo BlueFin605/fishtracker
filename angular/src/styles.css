@@ -41,6 +41,11 @@ html, body {
   padding-left: env(safe-area-inset-left);
 }
 
+/* Snack bars come from the bottom of the screen, where the phone's tabs are. */
+body:has(.bottom-tabs) .mat-mdc-snack-bar-container {
+  margin-bottom: calc(var(--tabs-height) + 8px + env(safe-area-inset-bottom));
+}
+
 /* ===== Typography ===== */
 h2 {
   color: #1a3a5c;

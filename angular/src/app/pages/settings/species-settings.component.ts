@@ -1,6 +1,5 @@
 import { Component, DestroyRef, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { SpeciesSelector } from '../../components/species-selector-component/species-selector.component';
@@ -15,7 +14,7 @@ import { SessionService } from '../../services/session.service';
   templateUrl: './species-settings.component.html',
   styleUrl: './species-settings.component.css',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CommonModule, FormsModule, SpeciesSelector],
+  imports: [FormsModule, SpeciesSelector],
 })
 export class SpeciesSettingsComponent implements OnInit {
   private readonly api = inject(ApiService);

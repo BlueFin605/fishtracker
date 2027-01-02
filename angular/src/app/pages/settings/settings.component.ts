@@ -1,5 +1,4 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { IndexedDbService } from '../../services/offline/indexed-db.service';
 import { environment } from '../../../environments/environment';
@@ -10,13 +9,31 @@ import { LOAD_PAGE } from '../../services/load-page';
 import { appVersion } from '../../app-version';
 import { SpeciesSettingsComponent } from './species-settings.component';
 
+/** How long to wait for the browser to answer a delete before restarting anyway. */
+const DELETE_TIMEOUT_MS = 3000;
+
+/**
+ * Deletes a database. Our own open connection holds the delete back ("blocked") until the page is loaded again, so
+ * that counts as under way, as does no answer at all.
+ */
+function deleteDatabase(name: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase(name);
+    const timer = setTimeout(resolve, DELETE_TIMEOUT_MS);
+    const done = () => { clearTimeout(timer); resolve(); };
+    request.onsuccess = done;
+    request.onblocked = done;
+    request.onerror = () => { clearTimeout(timer); reject(request.error); };
+  });
+}
+
 @Component({
   standalone: true,
   selector: 'app-settings',
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CommonModule, RouterLink, SpeciesSettingsComponent],
+  imports: [RouterLink, SpeciesSettingsComponent],
 })
 export class SettingsComponent {
   private readonly db = inject(IndexedDbService);
@@ -31,6 +48,7 @@ export class SettingsComponent {
   buildVersion = appVersion();
   buildDate = environment.buildDate;
   updateStatus = '';
+  clearFailed = false;
 
   constructor() {
     void this.loadPendingCount();
@@ -52,10 +70,13 @@ export class SettingsComponent {
     const warning = this.pendingWarning();
     if (warning && !confirm(warning)) return;
 
+    this.clearFailed = false;
     try {
-      indexedDB.deleteDatabase(`fishtracker-${this.db.currentSubjectId()}`);
+      await deleteDatabase(`fishtracker-${this.db.currentSubjectId()}`);
     } catch (e) {
       console.error('Failed to clear cache', e);
+      this.clearFailed = true;
+      this.changes.markForCheck();
       return;
     }
     // A full load closes the open database, which lets the delete finish, and starts the services again.
