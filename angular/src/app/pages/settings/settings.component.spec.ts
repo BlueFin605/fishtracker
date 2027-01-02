@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SettingsComponent } from './settings.component';
 import { IndexedDbService } from '../../services/offline/indexed-db.service';
-import { SyncService } from '../../services/offline/sync.service';
 import { AuthenticationService } from '../../services/authentication.service';
 import { UpdateService } from '../../services/update.service';
 import { ConnectivityService } from '../../services/connectivity.service';
@@ -122,7 +121,7 @@ describe('SettingsComponent', () => {
     const del = stubDelete('success');
     const confirm = spyOn(window, 'confirm').and.returnValue(false);
     await create().clearCache();
-    expect(confirm).toHaveBeenCalledWith('You have 2 unsynced item(s). Clearing the cache will lose this data. Continue?');
+    expect(confirm).toHaveBeenCalledWith('You have 2 unsynced item(s). Clearing saved data will lose this data. Continue?');
     expect(del).not.toHaveBeenCalled();
     expect(loadPage).not.toHaveBeenCalled();
   });
@@ -136,7 +135,7 @@ describe('SettingsComponent', () => {
     expect(confirm).toHaveBeenCalled();
   });
 
-  const UNKNOWN = 'Could not check whether anything is waiting to sync. Clearing the cache may lose it. Continue?';
+  const UNKNOWN = 'Could not check whether anything is waiting to sync. Clearing saved data may lose it. Continue?';
 
   it('asks before clearing when the waiting count cannot be read', async () => {
     db.getSyncQueueCount.and.rejectWith(new Error('broken'));

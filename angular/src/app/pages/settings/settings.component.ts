@@ -87,8 +87,8 @@ export class SettingsComponent {
   private pendingWarning(): string | null {
     if (this.pendingCount === 0) return null;
     return this.pendingCount
-      ? `You have ${this.pendingCount} unsynced item(s). Clearing the cache will lose this data. Continue?`
-      : 'Could not check whether anything is waiting to sync. Clearing the cache may lose it. Continue?';
+      ? `You have ${this.pendingCount} unsynced item(s). Clearing saved data will lose this data. Continue?`
+      : 'Could not check whether anything is waiting to sync. Clearing saved data may lose it. Continue?';
   }
 
   async checkForUpdates(): Promise<void> {
