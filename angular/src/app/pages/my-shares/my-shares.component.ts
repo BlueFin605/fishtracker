@@ -1,6 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ShareService } from '../../services/share.service';
 import { ShareSummary } from '../../services/share.types';
 
@@ -12,11 +13,14 @@ import { ShareSummary } from '../../services/share.types';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./my-shares.component.css'],
 })
-export class MySharesPageComponent implements OnInit {
-  tab: 'sent' | 'received' = 'sent';
-  sent: ShareSummary[] = [];
-  received: ShareSummary[] = [];
-  loading = false;
+export class MySharesPageComponent implements OnInit, OnDestroy {
+  // Signals, because the app runs without zone.js: a plain field set by a reply would not be drawn.
+  readonly tab = signal<'sent' | 'received'>('sent');
+  readonly sent = signal<ShareSummary[]>([]);
+  readonly received = signal<ShareSummary[]>([]);
+  readonly loading = signal(false);
+  readonly failed = signal(false);
+  private request?: Subscription;
 
   constructor(private svc: ShareService) {}
 
@@ -24,22 +28,30 @@ export class MySharesPageComponent implements OnInit {
     this.reload();
   }
 
+  ngOnDestroy() {
+    this.request?.unsubscribe();
+  }
+
   switchTo(tab: 'sent' | 'received') {
-    this.tab = tab;
+    this.tab.set(tab);
     this.reload();
   }
 
   reload() {
-    this.loading = true;
-    const direction = this.tab === 'sent' ? 'outbox' : 'inbox';
-    this.svc.list(direction).subscribe({
+    // Drop a reply still on its way for the tab that was left.
+    this.request?.unsubscribe();
+    this.loading.set(true);
+    this.failed.set(false);
+    const onSentTab = this.tab() === 'sent';
+    this.request = this.svc.list(onSentTab ? 'outbox' : 'inbox').subscribe({
       next: (rows) => {
-        this.loading = false;
-        if (this.tab === 'sent') this.sent = rows;
-        else this.received = rows;
+        this.loading.set(false);
+        (onSentTab ? this.sent : this.received).set(rows);
       },
-      error: () => {
-        this.loading = false;
+      error: (error) => {
+        console.error('Could not load shares', error);
+        this.loading.set(false);
+        this.failed.set(true);
       },
     });
   }

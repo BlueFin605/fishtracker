@@ -5,7 +5,7 @@
     <h2>Step 1: Select your species</h2>
     <p>Choose the fish you typically target. You can always change this later in Settings.</p>
 
-    <app-species-selector [speciesList]="settings.species" [(selectedSpecies)]="selectedSpecies"></app-species-selector>
+    <app-species-selector [speciesList]="settings().species" [(selectedSpecies)]="selectedSpecies"></app-species-selector>
 
     <div class="add-species-section">
       <label>Can't find your species?</label>
@@ -15,9 +15,9 @@
       </div>
     </div>
 
-    <div class="error-message" *ngIf="error">{{ error }}</div>
+    <div class="error-message" *ngIf="error()">{{ error() }}</div>
 
-    <button class="primary-button" [disabled]="selectedSpecies.length === 0" (click)="nextStep()">
+    <button class="primary-button" [disabled]="selectedSpecies().length === 0" (click)="nextStep()">
       Next
     </button>
   </div>
@@ -27,7 +27,7 @@
     <p>This is the species used for quick-catch (one-tap recording). Tap to select.</p>
 
     <div class="default-species-grid">
-      <button *ngFor="let species of selectedSpecies"
+      <button *ngFor="let species of selectedSpecies()"
               class="species-button"
               [class.selected]="defaultSpecies === species"
               (click)="selectDefault(species)">
@@ -35,7 +35,7 @@
       </button>
     </div>
 
-    <div class="error-message" *ngIf="error">{{ error }}</div>
+    <div class="error-message" *ngIf="error()">{{ error() }}</div>
 
     <div class="button-row">
       <button class="secondary-button" (click)="backToStep1()">Back</button>
