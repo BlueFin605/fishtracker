@@ -42,11 +42,11 @@ export class MySharesPageComponent implements OnInit, OnDestroy {
     this.request?.unsubscribe();
     this.loading.set(true);
     this.failed.set(false);
-    const sent = this.tab() === 'sent';
-    this.request = this.svc.list(sent ? 'outbox' : 'inbox').subscribe({
+    const onSentTab = this.tab() === 'sent';
+    this.request = this.svc.list(onSentTab ? 'outbox' : 'inbox').subscribe({
       next: (rows) => {
         this.loading.set(false);
-        (sent ? this.sent : this.received).set(rows);
+        (onSentTab ? this.sent : this.received).set(rows);
       },
       error: (error) => {
         console.error('Could not load shares', error);
