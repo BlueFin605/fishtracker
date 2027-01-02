@@ -7,6 +7,9 @@ export const RELOAD_PAGE = new InjectionToken<() => void>('RELOAD_PAGE', {
   factory: () => () => document.location.reload(),
 });
 
+/** What a check found. */
+export type UpdateCheck = 'ready' | 'latest' | 'failed';
+
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000;
 
 /**
@@ -51,16 +54,26 @@ export class UpdateService {
     });
   }
 
-  async checkNow(): Promise<boolean> {
-    if (!this.sw.isEnabled) return false;
+  /**
+   * Looks for a newer version. Angular answers false both when there is none and when it could not be fetched, so
+   * "latest" counts only when its own event says so.
+   */
+  async checkNow(): Promise<UpdateCheck> {
+    if (!this.sw.isEnabled) return 'latest';
     // After Later, keep looking: there may be an even newer one to offer.
-    if (this.offered()) return true;
+    if (this.offered()) return 'ready';
+    let upToDate = false;
+    const events = this.sw.versionUpdates.subscribe(({ type }) => (upToDate ||= type === 'NO_NEW_VERSION_DETECTED'));
+    let found = false;
     try {
-      const found = await this.sw.checkForUpdate();
-      return this.ready() || found;
-    } catch {
-      return this.ready();
+      found = await this.sw.checkForUpdate();
+    } catch (error) {
+      console.warn('Could not look for a new version', error);
+    } finally {
+      events.unsubscribe();
     }
+    if (found || this.ready()) return 'ready';
+    return upToDate ? 'latest' : 'failed';
   }
 
   /** Offers the waiting update again. */

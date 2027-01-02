@@ -86,7 +86,7 @@ describe('UpdateService', () => {
     versionUpdates.next({ type: 'VERSION_READY' });
     expect(service.offered()).toBeFalse();
     expect(visibilityHandlers.length).toBe(0);
-    expect(await service.checkNow()).toBeFalse();
+    expect(await service.checkNow()).toBe('latest');
     expect(sw.checkForUpdate).not.toHaveBeenCalled();
   });
 
@@ -99,12 +99,24 @@ describe('UpdateService', () => {
     expect(sw.checkForUpdate).toHaveBeenCalled();
   });
 
-  it('(f) checkNow returns the value of checkForUpdate', async () => {
+  it('(f) checkNow says ready when one is found, and latest only when told there is none', async () => {
     const service = setup();
     sw.checkForUpdate.and.resolveTo(true);
-    expect(await service.checkNow()).toBeTrue();
+    expect(await service.checkNow()).toBe('ready');
+    sw.checkForUpdate.and.callFake(async () => {
+      versionUpdates.next({ type: 'NO_NEW_VERSION_DETECTED' });
+      return false;
+    });
+    expect(await service.checkNow()).toBe('latest');
+  });
+
+  it('(f2) checkNow says failed when the check throws, or the new version could not be downloaded', async () => {
+    const service = setup();
+    spyOn(console, 'warn');
+    sw.checkForUpdate.and.rejectWith(new Error('offline'));
+    expect(await service.checkNow()).toBe('failed');
     sw.checkForUpdate.and.resolveTo(false);
-    expect(await service.checkNow()).toBeFalse();
+    expect(await service.checkNow()).toBe('failed');
   });
 
   it('(g) schedules the periodic check outside the Angular zone', () => {
@@ -119,7 +131,7 @@ describe('UpdateService', () => {
     expect(service.updateReady).toBeFalse();
     ready();
     expect(service.updateReady).toBeTrue();
-    expect(await service.checkNow()).toBeTrue();
+    expect(await service.checkNow()).toBe('ready');
     expect(sw.checkForUpdate).not.toHaveBeenCalled();
   });
 
@@ -150,7 +162,7 @@ describe('UpdateService', () => {
     service.start();
     ready('one');
     service.later();
-    expect(await service.checkNow()).toBeTrue();
+    expect(await service.checkNow()).toBe('ready');
     expect(sw.checkForUpdate).toHaveBeenCalled();
     expect(service.offered()).toBeFalse();
   });

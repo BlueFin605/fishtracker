@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { SettingsComponent } from './settings.component';
 import { IndexedDbService } from '../../services/offline/indexed-db.service';
 import { AuthenticationService } from '../../services/authentication.service';
-import { UpdateService } from '../../services/update.service';
+import { UpdateCheck, UpdateService } from '../../services/update.service';
 import { ConnectivityService } from '../../services/connectivity.service';
 import { of } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -202,18 +202,18 @@ describe('SettingsComponent', () => {
   });
 
   it('checkForUpdates reports an update when one is found', async () => {
-    let resolve!: (v: boolean) => void;
-    updates.checkNow.and.returnValue(new Promise<boolean>(r => (resolve = r)));
+    let resolve!: (v: UpdateCheck) => void;
+    updates.checkNow.and.returnValue(new Promise<UpdateCheck>(r => (resolve = r)));
     const c = create();
     const p = c.checkForUpdates();
     expect(c.updateStatus).toBe('Checking...');
-    resolve(true);
+    resolve('ready');
     await p;
     expect(c.updateStatus).toBe('Update found — use the Update button in the banner');
   });
 
   it('checkForUpdates reports latest version when none found', async () => {
-    updates.checkNow.and.resolveTo(false);
+    updates.checkNow.and.resolveTo('latest');
     const c = create();
     await c.checkForUpdates();
     expect(c.updateStatus).toBe('You are on the latest version');
@@ -221,7 +221,14 @@ describe('SettingsComponent', () => {
 
   it('says it could not check when offline', async () => {
     online = false;
-    updates.checkNow.and.resolveTo(false);
+    updates.checkNow.and.resolveTo('latest');
+    const c = create();
+    await c.checkForUpdates();
+    expect(c.updateStatus).toBe("Couldn't check for updates (offline?)");
+  });
+
+  it('says it could not check when the check fails while online', async () => {
+    updates.checkNow.and.resolveTo('failed');
     const c = create();
     await c.checkForUpdates();
     expect(c.updateStatus).toBe("Couldn't check for updates (offline?)");
@@ -229,7 +236,7 @@ describe('SettingsComponent', () => {
 
   it('reports a ready update and offers it again', async () => {
     updates.updateReady = true;
-    updates.checkNow.and.resolveTo(true);
+    updates.checkNow.and.resolveTo('ready');
     const c = create();
     await c.checkForUpdates();
     expect(c.updateStatus).toBe('Update ready — tap Update');
@@ -237,7 +244,7 @@ describe('SettingsComponent', () => {
   });
 
   it('does not ask again when the update is merely found', async () => {
-    updates.checkNow.and.resolveTo(true);
+    updates.checkNow.and.resolveTo('ready');
     const c = create();
     await c.checkForUpdates();
     expect(updates.showPrompt).not.toHaveBeenCalled();

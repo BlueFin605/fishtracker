@@ -97,9 +97,9 @@ export class SettingsComponent {
     if (this.updates.updateReady) {
       this.updateStatus = 'Update ready — tap Update';
       this.updates.showPrompt();
-    } else if (found) {
+    } else if (found === 'ready') {
       this.updateStatus = 'Update found — use the Update button in the banner';
-    } else if (!this.connectivity.isOnline()) {
+    } else if (found === 'failed' || !this.connectivity.isOnline()) {
       this.updateStatus = "Couldn't check for updates (offline?)";
     } else {
       this.updateStatus = 'You are on the latest version';
