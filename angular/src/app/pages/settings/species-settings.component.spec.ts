@@ -91,6 +91,50 @@ describe('SpeciesSettingsComponent', () => {
     expect(api.getProfile).toHaveBeenCalledTimes(1);
   });
 
+  it('does not lose unsaved choices when the connection drops and returns', async () => {
+    const page = await render();
+    const kahawai = page.querySelector<HTMLInputElement>('input[value="Kahawai"]')!;
+    kahawai.click();
+    await settle();
+    online.next(false);
+    await settle();
+    online.next(true);
+    await settle();
+    expect(page.querySelector<HTMLInputElement>('input[value="Kahawai"]')!.checked).toBeTrue();
+    expect(fixture.componentInstance.profileDetails.species).toEqual(['Snapper', 'Kahawai']);
+  });
+
+  it('loads again on reconnecting after a failed load', async () => {
+    api.getProfile.and.returnValue(throwError(() => new Error('down')));
+    const page = await render();
+    api.getProfile.and.returnValue(of({ species: ['Snapper'], defaultSpecies: 'Snapper' }));
+    online.next(false);
+    await settle();
+    online.next(true);
+    await settle();
+    expect(find(page, 'save-species')).toBeTruthy();
+  });
+
+  it('shows a species that could not be added, and keeps what was typed', async () => {
+    api.addSpecies.and.returnValue(throwError(() => new Error('down')));
+    const page = await render();
+    fixture.componentInstance.newSpeciesName = 'Kingfish';
+    fixture.componentInstance.addSpecies();
+    await settle();
+    expect(page.querySelector('[role="alert"]')!.textContent).toContain('Failed to add');
+    expect(fixture.componentInstance.newSpeciesName).toBe('Kingfish');
+  });
+
+  it('selects a species once it is added', async () => {
+    api.addSpecies.and.returnValue(of({ species: ['Snapper', 'Kahawai', 'Kingfish'] }));
+    await render();
+    fixture.componentInstance.newSpeciesName = 'kingfish';
+    fixture.componentInstance.addSpecies();
+    await settle();
+    expect(fixture.componentInstance.profileDetails.species).toEqual(['Snapper', 'Kingfish']);
+    expect(fixture.componentInstance.newSpeciesName).toBe('');
+  });
+
   it('shows a failed save', async () => {
     api.postProfile.and.returnValue(throwError(() => new Error('down')));
     const page = await render();

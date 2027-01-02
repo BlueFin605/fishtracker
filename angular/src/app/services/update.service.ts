@@ -1,5 +1,4 @@
-import { Injectable, InjectionToken, NgZone, inject } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { Injectable, InjectionToken, NgZone, computed, inject, signal } from '@angular/core';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { filter } from 'rxjs';
 
@@ -10,26 +9,37 @@ export const RELOAD_PAGE = new InjectionToken<() => void>('RELOAD_PAGE', {
 
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000;
 
+/**
+ * Knows when a newer version is waiting. It never reloads on its own, because unsaved work would be lost: the
+ * update bar offers it and the person chooses.
+ */
 @Injectable({ providedIn: 'root' })
 export class UpdateService {
   private sw = inject(SwUpdate);
-  private snackBar = inject(MatSnackBar);
   private reload = inject(RELOAD_PAGE);
   private ngZone = inject(NgZone);
   private started = false;
-  private ready = false;
+  private readonly ready = signal(false);
+  private readonly postponed = signal(false);
+  private readyHash: string | undefined;
+
+  /** The person should be asked now: an update is waiting and they have not said later. */
+  readonly offered = computed(() => this.ready() && !this.postponed());
 
   /** True once a VERSION_READY has fired (an update is downloaded and waiting to be applied). */
-  get updateReady(): boolean { return this.ready; }
+  get updateReady(): boolean { return this.ready(); }
 
   start(): void {
     if (this.started || !this.sw.isEnabled) return;
     this.started = true;
     this.sw.versionUpdates
       .pipe(filter((e): e is VersionReadyEvent => e.type === 'VERSION_READY'))
-      .subscribe(() => {
-        this.ready = true;
-        this.ngZone.run(() => this.showPrompt());
+      .subscribe(event => {
+        const hash = event.latestVersion?.hash;
+        // Later holds for the version it was said about, not for the next one.
+        if (!hash || hash !== this.readyHash) this.postponed.set(false);
+        this.readyHash = hash;
+        this.ready.set(true);
       });
     // Timers/listeners run outside the zone so they never keep the app "unstable"
     // (which would delay service worker registration via registerWhenStable).
@@ -43,13 +53,32 @@ export class UpdateService {
 
   async checkNow(): Promise<boolean> {
     if (!this.sw.isEnabled) return false;
-    if (this.ready) return true;
-    try { return await this.sw.checkForUpdate(); } catch { return false; }
+    // After Later, keep looking: there may be an even newer one to offer.
+    if (this.offered()) return true;
+    try {
+      const found = await this.sw.checkForUpdate();
+      return this.ready() || found;
+    } catch {
+      return this.ready();
+    }
   }
 
+  /** Offers the waiting update again. */
   showPrompt(): void {
-    this.snackBar.open('New version available', 'Update')
-      .onAction()
-      .subscribe(async () => { await this.sw.activateUpdate(); this.reload(); });
+    this.postponed.set(false);
+  }
+
+  /** Stays quiet until another version comes out. Check for updates in Settings still offers this one. */
+  later(): void {
+    this.postponed.set(true);
+  }
+
+  async update(): Promise<void> {
+    try {
+      await this.sw.activateUpdate();
+    } catch (error) {
+      console.warn('Could not switch to the new version directly', error); // Reloading picks it up anyway.
+    }
+    this.reload();
   }
 }

@@ -62,6 +62,7 @@ JS for auth, Google Maps, IndexedDB (`idb`) for offline support.
 - During first-time `/setup`, Trips is hidden as it would only lead back there.
 - The tabs are fixed to the bottom. `styles.css` gives the page room for them
   (`--tabs-height`) and lifts snack bars above them.
+- `components/update-bar` sits below the sync status and offers a new version.
 - `components/sync-status` sits at the top of every signed-in page while changes
   are syncing, waiting, or need a new sign-in.
 
@@ -118,10 +119,11 @@ writes queued, sync later). Pieces in `src/app/services/` unless noted:
 
 ## Updates and offline shell
 
-- `services/update.service.ts` — on `VERSION_READY` shows a "New version
-  available" snackbar with an Update action (activate, then reload via the
-  `RELOAD_PAGE` token). Checks on app foreground and every 4 hours; never
-  auto-reloads. Started from `main.ts`.
+- `services/update.service.ts` — on `VERSION_READY`, `components/update-bar`
+  warns that unsaved work is lost and offers Update (activate, then reload via
+  the `RELOAD_PAGE` token) and Later. Later keeps it quiet until another version;
+  "Check for updates" in Settings offers it again. Checks on app foreground and
+  every 4 hours; never reloads unasked. Started from `main.ts`.
 - `services/persistent-storage.service.ts` — requests persistent storage at
   startup (`main.ts`) so Android is less likely to evict IndexedDB.
 - Fonts and icons (Roboto, Material Icons, Font Awesome) are self-hosted via

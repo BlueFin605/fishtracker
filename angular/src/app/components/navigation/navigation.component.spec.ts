@@ -52,12 +52,12 @@ describe('NavigationComponent', () => {
     const page = await at('/trips');
     expect(ids(page)).toEqual(['nav-trips', 'nav-shares', 'nav-settings', 'nav-faq', 'sign-out']);
     expect(find(page, 'nav-email').textContent).toContain('test.user@example.com');
-    expect(find(page, 'nav-version').textContent).toBe('42 (abc1234)');
+    expect(find(page, 'nav-version').textContent).toBe('Version 42 (abc1234)');
   });
 
   it('shows dev when the build did not set a version', async () => {
     environment.buildVersion = 'BUILD_VERSION';
-    expect(find(await at('/trips'), 'nav-version').textContent).toBe('dev');
+    expect(find(await at('/trips'), 'nav-version').textContent).toBe('Version dev');
   });
 
   it('has the places and More as tabs on a phone', async () => {
@@ -85,6 +85,11 @@ describe('NavigationComponent', () => {
 
   it('leaves out Trips during first-time setup, and keeps Sign out', async () => {
     expect(ids(await at('/setup'))).toEqual(['nav-shares', 'nav-settings', 'nav-faq', 'sign-out']);
+  });
+
+  it('leaves out the Trips tab during first-time setup on a phone', async () => {
+    wide = false;
+    expect(ids(await at('/setup'))).toEqual(['nav-shares', 'nav-more']);
   });
 
   it('shows nothing to signed-out people', async () => {

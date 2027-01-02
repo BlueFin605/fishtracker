@@ -86,6 +86,52 @@ describe('SettingsComponent', () => {
     expect(confirm).toHaveBeenCalled();
   });
 
+  const UNKNOWN = 'Could not check whether anything is waiting to sync. Clearing the cache may lose it. Continue?';
+
+  it('asks before clearing when the waiting count cannot be read', async () => {
+    db.getSyncQueueCount.and.rejectWith(new Error('broken'));
+    db.currentSubjectId.and.returnValue('sub-1');
+    const del = spyOn(indexedDB, 'deleteDatabase');
+    const confirm = spyOn(window, 'confirm').and.returnValue(true);
+    await create().clearCache();
+    expect(confirm).toHaveBeenCalledWith(UNKNOWN);
+    expect(del).toHaveBeenCalledWith('fishtracker-sub-1');
+    expect(loadPage).toHaveBeenCalledOnceWith('/trips');
+  });
+
+  it('keeps the data and does not reload when that warning is refused', async () => {
+    db.getSyncQueueCount.and.rejectWith(new Error('broken'));
+    const del = spyOn(indexedDB, 'deleteDatabase');
+    spyOn(window, 'confirm').and.returnValue(false);
+    await create().clearCache();
+    expect(del).not.toHaveBeenCalled();
+    expect(loadPage).not.toHaveBeenCalled();
+  });
+
+  async function deviceText(): Promise<string> {
+    const fixture = TestBed.createComponent(SettingsComponent);
+    fixture.detectChanges();
+    await new Promise(resolve => setTimeout(resolve));
+    fixture.detectChanges();
+    return fixture.nativeElement.textContent;
+  }
+
+  it('says when the waiting count could not be checked, never that nothing is waiting', async () => {
+    db.getSyncQueueCount.and.rejectWith(new Error('broken'));
+    const text = await deviceText();
+    expect(text).toContain('Could not check whether anything is waiting to sync.');
+    expect(text).not.toContain('Nothing is waiting');
+  });
+
+  it('does not say nothing is waiting before the count is in', () => {
+    db.getSyncQueueCount.and.returnValue(new Promise<number>(() => {}));
+    expect(render().textContent).not.toContain('Nothing is waiting');
+  });
+
+  it('says nothing is waiting once the count is zero', async () => {
+    expect(await deviceText()).toContain('Nothing is waiting to sync.');
+  });
+
   it('shows the sections in order, with the name and email once', () => {
     const page = render();
     expect(Array.from(page.querySelectorAll('h2')).map(h => h.textContent!.trim()))
@@ -132,7 +178,7 @@ describe('SettingsComponent', () => {
     expect(c.updateStatus).toBe("Couldn't check for updates (offline?)");
   });
 
-  it('reports a ready update and re-opens the snackbar', async () => {
+  it('reports a ready update and offers it again', async () => {
     updates.updateReady = true;
     updates.checkNow.and.resolveTo(true);
     const c = create();
@@ -141,7 +187,7 @@ describe('SettingsComponent', () => {
     expect(updates.showPrompt).toHaveBeenCalled();
   });
 
-  it('does not re-open the snackbar when the update is merely found', async () => {
+  it('does not ask again when the update is merely found', async () => {
     updates.checkNow.and.resolveTo(true);
     const c = create();
     await c.checkForUpdates();

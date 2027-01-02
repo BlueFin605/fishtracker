@@ -33,6 +33,7 @@ describe('MoreComponent', () => {
     const ids = Array.from(page.querySelectorAll('[data-testid]')).map(e => e.getAttribute('data-testid'));
     expect(ids).toEqual(['nav-settings', 'nav-faq', 'sign-out', 'nav-email', 'nav-version']);
     expect(page.textContent).toContain('Sign out');
+    expect(page.querySelector('[data-testid="nav-version"]')!.textContent).toMatch(/^Version \S/);
   });
 
   it('goes to Settings on a wide screen, where the sidebar has these items', () => {

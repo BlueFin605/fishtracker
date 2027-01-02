@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common'; // Import CommonModule
 import { Observable } from 'rxjs';
 import { GoogleMapsLoaderService } from './google-maps-loader.service';
 import { NavigationComponent } from './components/navigation/navigation.component';
+import { UpdateBarComponent } from './components/update-bar/update-bar.component';
 import { SyncStatusComponent } from './components/sync-status/sync-status.component';
 import { OfflineBannerComponent } from './components/offline-banner/offline-banner.component';
 import { LoadingService } from './services/loading.service';
@@ -19,6 +20,7 @@ import { AuthenticationService } from './services/authentication.service';
     RouterOutlet,
     NavigationComponent,
     SyncStatusComponent,
+    UpdateBarComponent,
     OfflineBannerComponent,
     LoadingSpinnerComponent
   ],

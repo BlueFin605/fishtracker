@@ -33,9 +33,6 @@ import { SyncService } from '../../services/offline/sync.service';
   `,
   styles: `
     :host {
-      position: sticky;
-      top: 0;
-      z-index: 100;
       display: block;
     }
     .sync-status {

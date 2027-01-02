@@ -26,7 +26,8 @@ export class SettingsComponent {
   private readonly changes = inject(ChangeDetectorRef);
   protected readonly session = inject(SessionService);
 
-  pendingCount = 0;
+  /** Undefined until counted, null when it could not be counted. */
+  pendingCount: number | null | undefined;
   buildVersion = appVersion();
   buildDate = environment.buildDate;
   updateStatus = '';
@@ -38,8 +39,9 @@ export class SettingsComponent {
   async loadPendingCount(): Promise<void> {
     try {
       this.pendingCount = await this.db.getSyncQueueCount();
-    } catch {
-      this.pendingCount = 0;
+    } catch (error) {
+      console.error('Could not count the items waiting to sync', error);
+      this.pendingCount = null;
     }
     this.changes.markForCheck();
   }
@@ -47,12 +49,8 @@ export class SettingsComponent {
   async clearCache(): Promise<void> {
     // Counted again now: more may be waiting than when the page opened.
     await this.loadPendingCount();
-    if (this.pendingCount > 0) {
-      const confirmed = confirm(
-        `You have ${this.pendingCount} unsynced item(s). Clearing the cache will lose this data. Continue?`
-      );
-      if (!confirmed) return;
-    }
+    const warning = this.pendingWarning();
+    if (warning && !confirm(warning)) return;
 
     try {
       indexedDB.deleteDatabase(`fishtracker-${this.db.currentSubjectId()}`);
@@ -62,6 +60,14 @@ export class SettingsComponent {
     }
     // A full load closes the open database, which lets the delete finish, and starts the services again.
     this.loadPage('/trips');
+  }
+
+  /** What to ask before clearing, or nothing when it is known that nothing would be lost. */
+  private pendingWarning(): string | null {
+    if (this.pendingCount === 0) return null;
+    return this.pendingCount
+      ? `You have ${this.pendingCount} unsynced item(s). Clearing the cache will lose this data. Continue?`
+      : 'Could not check whether anything is waiting to sync. Clearing the cache may lose it. Continue?';
   }
 
   async checkForUpdates(): Promise<void> {

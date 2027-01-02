@@ -1,18 +1,15 @@
 import { NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { SwUpdate } from '@angular/service-worker';
-import { NEVER, Observable, of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { RELOAD_PAGE, UpdateService } from './update.service';
 
 describe('UpdateService', () => {
   let versionUpdates: Subject<any>;
   let sw: any;
-  let snackBar: { open: jasmine.Spy };
   let reload: jasmine.Spy;
   let visibilityHandlers: Array<() => void>;
   let intervalInZone: boolean[];
-  let onAction$: Observable<void>;
   const flush = () => new Promise<void>(r => setTimeout(r));
 
   function setup(isEnabled = true): UpdateService {
@@ -23,13 +20,10 @@ describe('UpdateService', () => {
       checkForUpdate: jasmine.createSpy('checkForUpdate').and.resolveTo(false),
       activateUpdate: jasmine.createSpy('activateUpdate').and.resolveTo(true),
     };
-    snackBar = { open: jasmine.createSpy('open').and.callFake(() => ({ onAction: () => onAction$ })) };
     reload = jasmine.createSpy('reload');
-    onAction$ = of(void 0);
     TestBed.configureTestingModule({
       providers: [
         { provide: SwUpdate, useValue: sw },
-        { provide: MatSnackBar, useValue: snackBar },
         { provide: RELOAD_PAGE, useValue: reload },
       ],
     });
@@ -52,24 +46,29 @@ describe('UpdateService', () => {
     }) as any);
   });
 
-  it('(a) opens one persistent snackbar when VERSION_READY is emitted', () => {
+  const ready = (hash?: string) => versionUpdates.next({ type: 'VERSION_READY', ...(hash && { latestVersion: { hash } }) });
+
+  it('(a) offers the update when VERSION_READY is emitted, and reloads nothing by itself', () => {
     const service = setup();
-    onAction$ = NEVER;
     service.start();
-    versionUpdates.next({ type: 'VERSION_READY' });
-    expect(snackBar.open).toHaveBeenCalledTimes(1);
-    const args = snackBar.open.calls.mostRecent().args;
-    expect(args[0]).toBe('New version available');
-    expect(args[1]).toBe('Update');
-    expect(args[2]?.duration).toBeUndefined();
+    expect(service.offered()).toBeFalse();
+    ready();
+    expect(service.offered()).toBeTrue();
+    expect(sw.activateUpdate).not.toHaveBeenCalled();
+    expect(reload).not.toHaveBeenCalled();
   });
 
-  it('(b) action activates the update then reloads', async () => {
+  it('(b) update activates the new version then reloads', async () => {
     const service = setup();
-    service.start();
-    versionUpdates.next({ type: 'VERSION_READY' });
-    await flush();
+    await service.update();
     expect(sw.activateUpdate).toHaveBeenCalled();
+    expect(reload).toHaveBeenCalled();
+  });
+
+  it('(b2) update still reloads when switching directly fails', async () => {
+    const service = setup();
+    sw.activateUpdate.and.rejectWith(new Error('no'));
+    await service.update();
     expect(reload).toHaveBeenCalled();
   });
 
@@ -78,14 +77,14 @@ describe('UpdateService', () => {
     service.start();
     versionUpdates.next({ type: 'VERSION_DETECTED' });
     versionUpdates.next({ type: 'NO_NEW_VERSION_DETECTED' });
-    expect(snackBar.open).not.toHaveBeenCalled();
+    expect(service.offered()).toBeFalse();
   });
 
   it('(d) does nothing when the service worker is disabled', async () => {
     const service = setup(false);
     service.start();
     versionUpdates.next({ type: 'VERSION_READY' });
-    expect(snackBar.open).not.toHaveBeenCalled();
+    expect(service.offered()).toBeFalse();
     expect(visibilityHandlers.length).toBe(0);
     expect(await service.checkNow()).toBeFalse();
     expect(sw.checkForUpdate).not.toHaveBeenCalled();
@@ -116,21 +115,43 @@ describe('UpdateService', () => {
 
   it('(h) remembers a ready update: checkNow returns true without asking the SW', async () => {
     const service = setup();
-    onAction$ = NEVER;
     service.start();
     expect(service.updateReady).toBeFalse();
-    versionUpdates.next({ type: 'VERSION_READY' });
+    ready();
     expect(service.updateReady).toBeTrue();
     expect(await service.checkNow()).toBeTrue();
     expect(sw.checkForUpdate).not.toHaveBeenCalled();
   });
 
-  it('(i) showPrompt re-opens the snackbar', () => {
+  it('(i) Later keeps it quiet, and showPrompt offers it again', () => {
     const service = setup();
-    onAction$ = NEVER;
     service.start();
-    versionUpdates.next({ type: 'VERSION_READY' });
+    ready('one');
+    service.later();
+    expect(service.offered()).toBeFalse();
+    expect(service.updateReady).toBeTrue();
     service.showPrompt();
-    expect(snackBar.open).toHaveBeenCalledTimes(2);
+    expect(service.offered()).toBeTrue();
+  });
+
+  it('(j) stays quiet when the same version is announced again, and asks for another one', () => {
+    const service = setup();
+    service.start();
+    ready('one');
+    service.later();
+    ready('one');
+    expect(service.offered()).toBeFalse();
+    ready('two');
+    expect(service.offered()).toBeTrue();
+  });
+
+  it('(k) after Later still looks for a newer version', async () => {
+    const service = setup();
+    service.start();
+    ready('one');
+    service.later();
+    expect(await service.checkNow()).toBeTrue();
+    expect(sw.checkForUpdate).toHaveBeenCalled();
+    expect(service.offered()).toBeFalse();
   });
 });

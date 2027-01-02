@@ -1,7 +1,10 @@
 <div class="shell">
     <app-navigation></app-navigation>
     <div class="shell-content">
-        <app-sync-status></app-sync-status>
+        <div class="shell-top">
+            <app-sync-status></app-sync-status>
+            <app-update-bar></app-update-bar>
+        </div>
         <app-offline-banner></app-offline-banner>
         <main>
             <app-loading-spinner *ngIf="loading$ | async"></app-loading-spinner>

@@ -14,7 +14,11 @@
   <section aria-labelledby="device-heading">
     <h2 id="device-heading">This device</h2>
     <p>Trips, catches and your profile are saved on this device for offline use.</p>
-    @if (pendingCount > 0) {
+    @if (pendingCount === undefined) {
+      <p class="hint">Checking what is waiting to sync...</p>
+    } @else if (pendingCount === null) {
+      <p class="hint" role="alert">Could not check whether anything is waiting to sync.</p>
+    } @else if (pendingCount > 0) {
       <p class="hint">{{ pendingCount }} item(s) waiting to sync.</p>
     } @else {
       <p class="hint">Nothing is waiting to sync.</p>
