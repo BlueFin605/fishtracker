@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthenticationService, UserProfile } from '../../services/authentication.service';
 
@@ -12,14 +12,15 @@ import { AuthenticationService, UserProfile } from '../../services/authenticatio
 })
 export class UserProfileComponent {
   // udets: User | null | undefined;
-    udets: UserProfile = {name:'name', email: 'email'};
+    // A signal, because the app runs without zone.js: a plain field set by a reply would not be drawn.
+    readonly udets = signal<UserProfile>({name:'name', email: 'email'});
 
     constructor(private authenticationService: AuthenticationService) {}
 
     ngOnInit(): void {
       this.authenticationService.getUserInfo().subscribe(
         data => {
-          this.udets = data;
+          this.udets.set(data);
         },
         error => {
           console.error('Error fetching profile:', error);

@@ -68,19 +68,19 @@ describe('SharedMapPageComponent', () => {
     expect(fixture.nativeElement.querySelector('.map-offline')?.textContent).toContain('map unavailable');
   });
 
-  const share = {
+  const shareOf = (speciesId = 'Snapper') => ({
     shareId: 's1', ownerDisplayName: 'Bob', createdAt: '2026-01-01T00:00:00Z', fuzzLocation: false,
     trips: [{ startTime: '2026-01-01T00:00:00Z', catches: [{
-      speciesId: 'Snapper', caughtSize: 'Medium', caughtLength: 40, caughtWhen: '2026-01-01T01:00:00Z',
+      speciesId, caughtSize: 'Medium', caughtLength: 40, caughtWhen: '2026-01-01T01:00:00Z',
       displayLocation: { latitude: -36, longitude: 174 },
     }] }],
-  };
+  });
   const text = async () => {
     await fixture.whenStable();
     return fixture.nativeElement.textContent as string;
   };
 
-  it('replaces Loading with the share, and draws the map even when the map code was ready first', async () => {
+  const withFakeMaps = async (run: (makeMap: jasmine.Spy, popups: any[]) => Promise<void>) => {
     const before = (window as any).google;
     const makeMap = jasmine.createSpy('Map');
     const popups: any[] = [];
@@ -92,20 +92,46 @@ describe('SharedMapPageComponent', () => {
       SymbolPath: { CIRCLE: 0 },
     } };
     try {
-      fixture.autoDetectChanges();
-      expect(await text()).toContain('Loading...');
-      share.trips[0].catches[0].speciesId = '<img src=x>';
-      http.expectOne(`${environment.apiUrl}/share/s1`).flush(share);
-      expect(await text()).toContain('Shared by Bob');
-      expect(await text()).not.toContain('Loading...');
-      expect(makeMap).toHaveBeenCalledOnceWith(fixture.nativeElement.querySelector('.map'));
-      // The name is someone else's text, so it is shown as text and never as HTML.
-      expect(popups[0].textContent).toContain('<img src=x>');
-      expect(popups[0].querySelector('img')).toBeNull();
+      await run(makeMap, popups);
     } finally {
       (window as any).google = before;
     }
-  });
+  };
+
+  it('replaces Loading with the share, and draws the map when the map code was ready first', () =>
+    withFakeMaps(async (makeMap) => {
+      fixture.autoDetectChanges();
+      expect(await text()).toContain('Loading...');
+      http.expectOne(`${environment.apiUrl}/share/s1`).flush(shareOf());
+      expect(await text()).toContain('Shared by Bob');
+      expect(await text()).not.toContain('Loading...');
+      expect(makeMap).toHaveBeenCalledOnceWith(fixture.nativeElement.querySelector('.map'));
+    }));
+
+  it('draws the map when the map code arrives after the share', () =>
+    withFakeMaps(async (makeMap) => {
+      let mapsArrive = () => {};
+      const loader = TestBed.inject(GoogleMapsLoaderService) as any;
+      loader.loadScript = () => new Promise<void>((resolve) => (mapsArrive = resolve));
+      fixture.autoDetectChanges();
+      http.expectOne(`${environment.apiUrl}/share/s1`).flush(shareOf());
+      expect(await text()).toContain('Shared by Bob');
+      expect(makeMap).not.toHaveBeenCalled();
+      mapsArrive();
+      await new Promise((resolve) => setTimeout(resolve));
+      await fixture.whenStable();
+      expect(makeMap).toHaveBeenCalledOnceWith(fixture.nativeElement.querySelector('.map'));
+    }));
+
+  it('shows a species name as text, never as HTML', () =>
+    withFakeMaps(async (_makeMap, popups) => {
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      http.expectOne(`${environment.apiUrl}/share/s1`).flush(shareOf('<img src=x>'));
+      await fixture.whenStable();
+      expect(popups[0].textContent).toContain('<img src=x>');
+      expect(popups[0].querySelector('img')).toBeNull();
+    }));
 
   it('says why a share could not be loaded', async () => {
     fixture.autoDetectChanges();

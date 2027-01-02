@@ -41,14 +41,14 @@
     <textarea id="message" [(ngModel)]="message" maxlength="280" rows="3"></textarea>
   </section>
 
-  <p class="error" *ngIf="error">{{ error }}</p>
+  <p class="error" role="alert" *ngIf="error()">{{ error() }}</p>
 
   <app-size-legend></app-size-legend>
 
   <footer>
     <button type="button" (click)="cancel()">Cancel</button>
     <button type="button" [disabled]="!canSubmit" (click)="send()">
-      {{ submitting ? 'Sending...' : 'Send share' }}
+      {{ submitting() ? 'Sending...' : 'Send share' }}
     </button>
   </footer>
 </div>

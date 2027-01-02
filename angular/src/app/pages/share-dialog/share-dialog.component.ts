@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ShareService } from '../../services/share.service';
@@ -28,8 +28,9 @@ export class ShareDialogComponent implements OnInit {
   fuzzLocation = true;
   expiresInDays: number | null = 30;
   message = '';
-  submitting = false;
-  error: string | null = null;
+  // Signals, because the app runs without zone.js: a plain field set by a reply would not be drawn.
+  readonly submitting = signal(false);
+  readonly error = signal<string | null>(null);
 
   constructor(private shareSvc: ShareService) {}
 
@@ -63,14 +64,14 @@ export class ShareDialogComponent implements OnInit {
     return (
       this.selectedTripIds.size > 0 &&
       /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(this.recipientEmail.trim()) &&
-      !this.submitting
+      !this.submitting()
     );
   }
 
   send() {
     if (!this.canSubmit) return;
-    this.submitting = true;
-    this.error = null;
+    this.submitting.set(true);
+    this.error.set(null);
     this.shareSvc
       .create({
         tripIds: Array.from(this.selectedTripIds),
@@ -81,12 +82,13 @@ export class ShareDialogComponent implements OnInit {
       })
       .subscribe({
         next: (res) => {
-          this.submitting = false;
+          this.submitting.set(false);
           this.closed.emit({ shareId: res.shareId });
         },
         error: (err) => {
-          this.submitting = false;
-          this.error = `Could not send share (HTTP ${err.status}).`;
+          this.submitting.set(false);
+          console.error('Could not send the share', err);
+          this.error.set(`Could not send share (HTTP ${err.status}).`);
         },
       });
   }

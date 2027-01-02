@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import {
@@ -16,6 +17,8 @@ describe('ShareDialogComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ShareDialogComponent, FormsModule, HttpClientTestingModule],
+      // As the app runs: nothing but the dialog itself says when to draw again.
+      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
     fixture = TestBed.createComponent(ShareDialogComponent);
     component = fixture.componentInstance;
@@ -61,5 +64,34 @@ describe('ShareDialogComponent', () => {
       message: null,
     });
     req.flush({ shareId: 's1', emailSent: true, thumbnailGenerated: true });
+  });
+
+  const sendButton = () =>
+    Array.from(fixture.nativeElement.querySelectorAll('footer button') as NodeListOf<HTMLButtonElement>)[1];
+  const fillIn = async () => {
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('.trip-row input').click();
+    const email = fixture.nativeElement.querySelector('#recipient') as HTMLInputElement;
+    email.value = 'b@x.com';
+    email.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  };
+
+  it('says so when sending fails, and lets the person try again', async () => {
+    await fillIn();
+    sendButton().click();
+    await fixture.whenStable();
+    expect(sendButton().textContent).toContain('Sending...');
+    http.expectOne(base).flush('', { status: 500, statusText: 'Down' });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('.error')?.textContent).toContain('HTTP 500');
+    expect(sendButton().textContent).toContain('Send share');
+    expect(sendButton().disabled).toBeFalse();
+
+    sendButton().click();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('.error')).toBeNull();
+    http.expectOne(base).flush({ shareId: 's1', emailSent: true, thumbnailGenerated: true });
   });
 });
